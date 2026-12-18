@@ -1,0 +1,18 @@
+name: "Cửa đi mở trượt 2 cánh, không fix, nhôm 2.0 mm - ca 02 (suy ra từ công thức, chờ xưởng chốt)"
+input:
+  W: 1600
+  H: 2200
+  n_canh: 2
+  co_fix: 0
+  n_o_fix: 2
+expected:
+  parts:
+    - { profile: "BWD-X1543A", length: 2200, qty: 2, angle: "90-90" }
+    - { profile: "BWD-X1942A", length: 1600, qty: 1, angle: "45-45" }
+    - { profile: "BWD-X1551A", length: 1600, qty: 1, angle: "45-45" }
+    - { profile: "16/BWD-X1547A", length: 2153, qty: 2, angle: "90-90" }
+    - { profile: "16/BWD-X1546A", length: 2153, qty: 2, angle: "90-90" }
+    - { profile: "16/BWD-X1555A", length: 772, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X1554A", length: 772, qty: 2, angle: "45-45" }
+  glass:
+    - { code: KINH_CANH, width: 684, height: 2083, qty: 2, thickness: 8.38 }

@@ -1,0 +1,22 @@
+code: xingfa-x55
+name: "Xingfa X55"
+barLength: 5970
+cutAngle: 45
+glassThickness: 8.38
+
+categories:
+  cua-di: true
+  cua-so: true
+  vach-kinh-co-khung: true
+  vach-kinh-khong-khung: true
+  vach-nhom-khong-kinh: true
+
+profiles:
+  - { code: "17/BWD-X3328S", role: KHUNG_BAO, name: "Khung bao cửa đi 55" }
+  - { code: "17/BWD-X3303S", role: CANH, name: "Cánh cửa đi 55" }
+  - { code: "BWD-X3304S", role: CANH_NGANG_DUOI, name: "Ngang cánh dưới 55" }
+  - { code: "BWD-X3323S", role: DO_DONG, name: "Đố động cửa đi 55" }
+  - { code: "17/BWD-X3209S", role: KHUNG_VACH, name: "Khung bao vách" }
+  - { code: "BWD-X3295", role: SAP_KINH, name: "Sập kính" }
+  - { code: "BWD-X3329S", role: OP_CHAN, name: "Ốp chân cửa đi 55" }
+  - { code: "BWD-X03300", role: NOI_KHUNG, name: "Nối khung" }

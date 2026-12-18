@@ -1,0 +1,24 @@
+name: "Cửa đi mở trượt 2 cánh + Fix 530, nhôm 2.0 mm - ca 01 (Bảng Bóc Tách D1226-17)"
+input:
+  W: 1500
+  H: 2830
+  n_canh: 2
+  co_fix: 1
+  n_o_fix: 2
+expected:
+  parts:
+    - { profile: "BWD-X1543A", length: 2830, qty: 2, angle: "90-90" }
+    - { profile: "BWD-X1942A", length: 1500, qty: 1, angle: "45-45" }
+    - { profile: "BWD-X1551A", length: 1500, qty: 1, angle: "45-45" }
+    - { profile: "16/BWD-X1547A", length: 2282, qty: 2, angle: "90-90" }
+    - { profile: "16/BWD-X1546A", length: 2282, qty: 2, angle: "90-90" }
+    - { profile: "16/BWD-X1555A", length: 722, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X1554A", length: 722, qty: 2, angle: "45-45" }
+    - { profile: "BWD-1549A", length: 465, qty: 2, angle: "90-90" }
+    - { profile: "BWD-X00101", length: 465, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X00101", length: 1500, qty: 2, angle: "90-90" }
+    - { profile: "BWD-X1559A", length: 465, qty: 2, angle: "90-90" }
+    - { profile: "BWD-X1559A", length: 1500, qty: 1, angle: "90-90" }
+  glass:
+    - { code: KINH_CANH, width: 634, height: 2212, qty: 2, thickness: 8.38 }
+    - { code: KINH_FIX, width: 708.5, height: 489, qty: 2, thickness: 8.38 }

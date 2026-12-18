@@ -1,0 +1,4 @@
+name: Deploy production
+
+on:
+  workflow_dispatch:

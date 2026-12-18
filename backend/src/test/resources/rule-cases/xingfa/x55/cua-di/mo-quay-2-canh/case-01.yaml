@@ -1,0 +1,26 @@
+name: "Cửa đi mở quay 2 cánh + 2 vách 500 - ca 01 (Bảng Bóc Tách Mẫu Dâng)"
+input:
+  W: 1366
+  H: 2220
+  n_canh: 2
+  vach_w: 500
+  n_vach: 2
+expected:
+  parts:
+    - { profile: "17/BWD-X3328S", length: 2220, qty: 2, angle: "45-90" }
+    - { profile: "17/BWD-X3328S", length: 1366, qty: 1, angle: "45-45" }
+    - { profile: "17/BWD-X3303S", length: 2169, qty: 4, angle: "45-90" }
+    - { profile: "17/BWD-X3303S", length: 637.5, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X3304S", length: 673.5, qty: 2, angle: "90-90" }
+    - { profile: "BWD-X3323S", length: 2169, qty: 1, angle: "45-45" }
+    - { profile: "17/BWD-X3209S", length: 2220, qty: 4, angle: "45-90" }
+    - { profile: "17/BWD-X3209S", length: 500, qty: 4, angle: "45-45" }
+    - { profile: "BWD-X3295", length: 1991, qty: 4, angle: "90-90" }
+    - { profile: "BWD-X3295", length: 510, qty: 4, angle: "90-90" }
+    - { profile: "BWD-X3295", length: 2167, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X3295", length: 447, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X3329S", length: 1273, qty: 1, angle: "90-90" }
+    - { profile: "BWD-X03300", length: 2200, qty: 2, angle: "45-45" }
+  glass:
+    - { code: KINH_CANH, width: 510, height: 1991, qty: 2, thickness: 8.38 }
+    - { code: KINH_VACH, width: 447, height: 2167, qty: 2, thickness: 8.38 }

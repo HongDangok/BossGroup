@@ -1,0 +1,155 @@
+{
+ "sheet": "Bảng Bóc Tách",
+ "source": "Bảng Bóc Tách Mẫu Dâng.xlsx",
+ "rows": [
+  {
+   "stt": 1,
+   "name": "Khung Cánh cửa đi 55 dày 1.3",
+   "code": "17/BWD-X3328S",
+   "doorCode": "D1",
+   "angle": "45-90",
+   "length": 2220,
+   "qty": 2,
+   "note": ""
+  },
+  {
+   "stt": 2,
+   "name": "Khung Cánh cửa đi 55 dày 1.3",
+   "code": "17/BWD-X3328S",
+   "doorCode": "",
+   "angle": "45-45",
+   "length": 1366,
+   "qty": 1,
+   "note": ""
+  },
+  {
+   "stt": 4,
+   "name": "Cánh Cửa Đi 55 dày 1.3",
+   "code": "17/BWD-X3303S",
+   "doorCode": "D1",
+   "angle": "45-90",
+   "length": 2169,
+   "qty": 4,
+   "note": ""
+  },
+  {
+   "stt": 5,
+   "name": "Cánh Cửa Đi 55 dày 1.3",
+   "code": "17/BWD-X3303S",
+   "doorCode": "D1",
+   "angle": "45-45",
+   "length": "637.5",
+   "qty": 2,
+   "note": ""
+  },
+  {
+   "stt": 7,
+   "name": "Ngang Cánh Dưới 55 dày 1.3",
+   "code": "BWD-X3304S",
+   "doorCode": "D1",
+   "angle": "90-90",
+   "length": "673.5",
+   "qty": 2,
+   "note": ""
+  },
+  {
+   "stt": 9,
+   "name": "Đố Động Cửa Đi 55 dày 1.3",
+   "code": "BWD-X3323S",
+   "doorCode": "D1",
+   "angle": "45-45",
+   "length": 2169,
+   "qty": 1,
+   "note": ""
+  },
+  {
+   "stt": 11,
+   "name": "Khung Bao Vách",
+   "code": "17/BWD-X3209S",
+   "doorCode": "D1",
+   "angle": "45-90",
+   "length": 2220,
+   "qty": 4,
+   "note": ""
+  },
+  {
+   "stt": 12,
+   "name": "Khung Bao Vách",
+   "code": "17/BWD-X3209S",
+   "doorCode": "D1",
+   "angle": "45-45",
+   "length": 500,
+   "qty": 4,
+   "note": ""
+  },
+  {
+   "stt": 14,
+   "name": "Sập Kính Cửa Đi",
+   "code": "BWD-X3295",
+   "doorCode": "D1",
+   "angle": "90-90",
+   "length": 1991,
+   "qty": 4,
+   "note": ""
+  },
+  {
+   "stt": 15,
+   "name": "Sập Kính Cửa Đi",
+   "code": "BWD-X3295",
+   "doorCode": "D1",
+   "angle": "90-90",
+   "length": 510,
+   "qty": 4,
+   "note": ""
+  },
+  {
+   "stt": 17,
+   "name": "Sập Kính Vách Kính",
+   "code": "BWD-X3295",
+   "doorCode": "D1",
+   "angle": "45-45",
+   "length": 2167,
+   "qty": 2,
+   "note": ""
+  },
+  {
+   "stt": 18,
+   "name": "Sập Kính Vách Kính",
+   "code": "BWD-X3295",
+   "doorCode": "D1",
+   "angle": "45-45",
+   "length": 447,
+   "qty": 2,
+   "note": ""
+  },
+  {
+   "stt": 20,
+   "name": "Ốp Chân Cửa Đi 55",
+   "code": "BWD-X3329S",
+   "doorCode": "D1",
+   "angle": "90-90",
+   "length": 1273,
+   "qty": 1,
+   "note": ""
+  },
+  {
+   "stt": 22,
+   "name": "Nối Khung",
+   "code": "BWD-X03300",
+   "doorCode": "D1",
+   "angle": "45-45",
+   "length": 2200,
+   "qty": 2,
+   "note": ""
+  }
+ ],
+ "meta": {
+  "sheetCount": 3,
+  "sheets": [
+   "Bảng Bóc Tách",
+   "Yêu cầu nhôm",
+   "Số Đo Tính Toán"
+  ],
+  "rowCount": 14
+ }
+}

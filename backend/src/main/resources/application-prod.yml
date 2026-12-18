@@ -1,0 +1,17 @@
+# Production KHÔNG có JWT secret mặc định: thiếu APP_JWT_SECRET (hoặc < 32 byte)
+# thì JwtService dừng khởi động ngay thay vì âm thầm dùng secret dev trong
+# application.yml. Local/dev không cần đặt biến này.
+app:
+  security:
+    jwt-secret: ${APP_JWT_SECRET:}
+
+spring:
+  jpa:
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    vn.bossgroup.boctach: INFO
+    org.flywaydb: INFO

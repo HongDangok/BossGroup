@@ -1,0 +1,26 @@
+# Bản nhôm dày 2.0 mm. Biến thể 1.8 mm chưa làm.
+code: xingfa-x93
+name: "Xingfa X93 (nhôm 2.0 mm)"
+aluminumThickness: 2.0
+barLength: 6000
+cutAngle: 45
+glassThickness: 8.38
+
+categories:
+  cua-di: true
+  cua-so: false
+  vach-kinh-co-khung: false
+  vach-kinh-khong-khung: false
+  vach-nhom-khong-kinh: false
+
+profiles:
+  - { code: "BWD-X1543A", role: KHUNG_BAO, name: "Khung đứng 93" }
+  - { code: "BWD-X1942A", role: KHUNG_NGANG_DUOI, name: "Khung ngang dưới 93" }
+  - { code: "BWD-X1551A", role: KHUNG_NGANG_TREN, name: "Khung ngang trên 93" }
+  - { code: "BWD-X1559A", role: KHUNG_VACH, name: "Khung vách 93 (ray fix)" }
+  - { code: "16/BWD-X1546A", role: CANH_DUNG_TRON, name: "Đứng trơn cánh 93" }
+  - { code: "16/BWD-X1547A", role: CANH_DUNG_MOC, name: "Đứng móc cánh 93" }
+  - { code: "BWD-X1554A", role: CANH_NGANG_TREN, name: "Ngang trên cánh 93" }
+  - { code: "16/BWD-X1555A", role: CANH_NGANG_DUOI, name: "Ngang dưới cánh 93" }
+  - { code: "BWD-1549A", role: OP_KHUNG, name: "Ốp khung cánh 93" }
+  - { code: "BWD-X00101", role: SAP_KINH, name: "Sập kính 93" }

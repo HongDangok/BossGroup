@@ -1,0 +1,78 @@
+{
+  "app": {
+    "name": "BOSSGroup",
+    "product": "Bóc tách nhôm kính",
+    "tagline": "Nền tảng bóc tách – báo giá – sản xuất"
+  },
+  "nav": {
+    "sections": {
+      "overview": "Tổng quan",
+      "sales": "Kinh doanh",
+      "catalog": "Danh mục",
+      "engineering": "Kỹ thuật",
+      "production": "Sản xuất",
+      "warehouse": "Kho & mua hàng",
+      "insights": "Báo cáo",
+      "system": "Hệ thống"
+    },
+    "items": {
+      "dashboard": "Bảng điều khiển",
+      "takeoffs": "Bản bóc tách",
+      "newTakeoff": "Tạo bóc tách",
+      "takeoffDrawing": "Bản vẽ kỹ thuật",
+      "quotations": "Báo giá",
+      "systems": "Hệ cửa",
+      "glass": "Kính",
+      "panels": "Panel / lam",
+      "accessories": "Phụ kiện",
+      "rules": "Quy tắc bóc tách",
+      "cutting": "Tối ưu cắt",
+      "orders": "Đơn hàng",
+      "production": "Sản xuất",
+      "inventory": "Tồn kho",
+      "purchasing": "Mua hàng",
+      "reports": "Báo cáo",
+      "settings": "Cài đặt",
+      "accounts": "Quản lý tài khoản",
+      "dealerDashboard": "Cổng đại lý",
+      "dealerTakeoff": "Tạo báo giá",
+      "dealerQuotations": "Báo giá của tôi",
+      "dealerCatalog": "Danh mục sản phẩm"
+    },
+    "comingSoon": "Sắp có",
+    "collapse": "Thu gọn menu",
+    "expand": "Mở rộng menu"
+  },
+  "common": {
+    "search": "Tìm kiếm",
+    "loading": "Đang tải…",
+    "retry": "Thử lại",
+    "empty": "Chưa có dữ liệu",
+    "cancel": "Huỷ",
+    "confirm": "Xác nhận",
+    "save": "Lưu",
+    "close": "Đóng",
+    "all": "Tất cả",
+    "details": "Chi tiết",
+    "back": "Quay lại",
+    "next": "Tiếp tục",
+    "previous": "Trước",
+    "logout": "Đăng xuất",
+    "profile": "Tài khoản",
+    "viewAll": "Xem tất cả",
+    "page": "Trang",
+    "of": "trên",
+    "rows": "dòng",
+    "notAvailable": "Chưa có giá"
+  },
+  "login": {
+    "title": "Đăng nhập hệ thống",
+    "subtitle": "Sử dụng tài khoản nội bộ hoặc tài khoản đại lý được cấp.",
+    "username": "Tên đăng nhập",
+    "password": "Mật khẩu",
+    "submit": "Đăng nhập",
+    "submitting": "Đang đăng nhập…",
+    "error": "Sai tài khoản hoặc mật khẩu",
+    "securityNote": "Phiên làm việc được bảo vệ bằng cookie httpOnly, access token 15 phút và refresh token xoay vòng."
+  }
+}

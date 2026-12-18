@@ -1,0 +1,65 @@
+code: X93-CD-MT2
+name: "Cửa đi mở trượt 2 cánh (+ Fix trên) - nhôm 2.0 mm"
+system: xingfa/x93
+category: cua-di
+opening: mo-truot-2-canh
+version: 1
+effectiveFrom: 2026-12-11
+
+# Áp dụng cho bản nhôm dày 2.0 mm (hệ xingfa/x93). Biến thể 1.8 mm chưa làm.
+# Đầu vào (engine truyền): W, H (mm, kích thước sản xuất).
+# co_fix = 1: có vách fix phía trên; co_fix = 0: chỉ cửa trượt 2 cánh, không fix.
+# Khi co_fix = 0 mọi dòng vùng fix có qty = 0 nên tự rơi khỏi BOM.
+# angle: góc cắt 2 đầu thanh, giữ đúng thứ tự như bảng bóc tách ("đầu 1-đầu 2").
+params:
+  n_canh: 2
+  co_fix: 1
+  f_fix: 530            # cao vùng fix: từ mép trên phủ bì tới tim thanh ray fix
+  g_canh: 18            # trừ cao cánh khi có fix
+  g_canh_khong_fix: 47  # trừ cao cánh khi không fix (chờ xưởng chốt)
+  a_canh: 28            # mỗi bên cánh thụt vào khung
+  b_doc_fix: 65         # trừ cao các thanh đứng vùng fix
+  n_o_fix: 2            # số ô kính trên fix
+  mat_khung_fix: 49     # mặt khung + vách biên tại vùng fix
+  do_giua_fix: 33       # đố giữa các ô fix (2 sập kính lưng tựa nhau)
+  d_kinh_ngang: 88      # trừ kính theo rộng cánh = 62 + 50 - 2*k
+  d_kinh_cao: 70        # trừ kính theo cao cánh = 27 + 67 - 2*k
+  k: 12                 # khấu kính 8.38 mỗi cạnh
+  kinh_day: 8.38
+
+derived:
+  canh_rong: "(W - 2*a_canh) / n_canh"
+  canh_cao: "H - co_fix*(f_fix + g_canh) - (1 - co_fix)*g_canh_khong_fix"
+  doc_fix: "f_fix - b_doc_fix"
+  kinh_canh_rong: "canh_rong - d_kinh_ngang"
+  kinh_canh_cao: "canh_cao - d_kinh_cao"
+  kinh_fix_rong: "(W - 2*mat_khung_fix - (n_o_fix - 1)*do_giua_fix) / n_o_fix + 2*k"
+  kinh_fix_cao: "doc_fix + 2*k"
+
+parts:
+  # Khung bao (luôn có, kể cả khi không fix)
+  - { role: KHUNG_BAO, profile: "BWD-X1543A", name: "Khung đứng 93", qty: 2, length: "H", angle: "90-90" }
+  - { role: KHUNG_NGANG_DUOI, profile: "BWD-X1942A", name: "Khung ngang dưới 93", qty: 1, length: "W", angle: "45-45" }
+  - { role: KHUNG_NGANG_TREN, profile: "BWD-X1551A", name: "Khung ngang trên 93", qty: 1, length: "W", angle: "45-45" }
+
+  # Cánh trượt
+  - { role: CANH_DUNG_MOC, profile: "16/BWD-X1547A", name: "Đứng móc cánh 93", qty: "n_canh", length: "canh_cao", angle: "90-90" }
+  - { role: CANH_DUNG_TRON, profile: "16/BWD-X1546A", name: "Đứng trơn cánh 93", qty: "n_canh", length: "canh_cao", angle: "90-90" }
+  - { role: CANH_NGANG_DUOI, profile: "16/BWD-X1555A", name: "Ngang dưới cánh 93", qty: "n_canh", length: "canh_rong", angle: "45-45" }
+  - { role: CANH_NGANG_TREN, profile: "BWD-X1554A", name: "Ngang trên cánh 93", qty: "n_canh", length: "canh_rong", angle: "45-45" }
+
+  # Vùng fix phía trên (co_fix = 0 thì qty = 0)
+  - { role: OP_KHUNG, profile: "BWD-1549A", name: "Ốp khung cánh 93", qty: "co_fix*2", length: "doc_fix", angle: "90-90" }
+  - { role: SAP_KINH, profile: "BWD-X00101", name: "Sập kính đứng fix", qty: "co_fix*(n_o_fix - 1)*2", length: "doc_fix", angle: "45-45" }
+  - { role: SAP_KINH, profile: "BWD-X00101", name: "Sập kính ngang fix", qty: "co_fix*2", length: "W", angle: "90-90" }
+  - { role: KHUNG_VACH, profile: "BWD-X1559A", name: "Khung vách đứng fix", qty: "co_fix*2", length: "doc_fix", angle: "90-90" }
+  - { role: KHUNG_VACH, profile: "BWD-X1559A", name: "Ray fix 93", qty: "co_fix", length: "W", angle: "90-90" }
+
+glass:
+  - { code: KINH_CANH, qty: "n_canh", width: "kinh_canh_rong", height: "kinh_canh_cao", thickness: "kinh_day" }
+  - { code: KINH_FIX, qty: "co_fix*n_o_fix", width: "kinh_fix_rong", height: "kinh_fix_cao", thickness: "kinh_day" }
+
+accessories:
+  - { code: TAY_NAM_DA_DIEM, name: "Tay nắm đa điểm KinLong", qty: "n_canh" }
+  - { code: THANH_DA_DIEM_1000, name: "Thanh đa điểm 1000 KinLong", qty: "n_canh" }
+  - { code: BANH_XE_DOI, name: "Bánh xe đôi KinLong", qty: "2*n_canh" }

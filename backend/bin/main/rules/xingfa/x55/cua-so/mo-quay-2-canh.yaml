@@ -1,0 +1,7 @@
+code: X55-CS-MQ2
+name: "Cửa sổ mở quay 2 cánh"
+system: xingfa/x55
+category: cua-so
+opening: mo-quay-2-canh
+version: 1
+params: { a: 45, b: 40, k: 4, cutAngle: 45 }

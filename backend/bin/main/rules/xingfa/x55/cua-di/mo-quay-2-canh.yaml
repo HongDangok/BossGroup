@@ -1,0 +1,62 @@
+code: X55-CD-MQ2
+name: "Cửa đi mở quay 2 cánh + vách kính cố định 2 bên"
+system: xingfa/x55
+category: cua-di
+opening: mo-quay-2-canh
+version: 2
+effectiveFrom: 2026-12-10
+
+# Đầu vào (engine truyền): W, H (mm, kích thước sản xuất).
+# n_vach = 0 khi cửa đơn không có vách; vach_w/n_vach lấy theo từng ô vách.
+# angle: góc cắt 2 đầu thanh, giữ đúng thứ tự như bảng bóc tách ("đầu 1-đầu 2").
+params:
+  n_canh: 2
+  a: 45.5
+  a_head: 41
+  g_floor: 10
+  d_kinh_ngang: 127.5
+  d_kinh_cao: 178
+  gia_ngang_duoi: 36
+  mat_dung_vach: 26.5
+  vach_w: 500
+  n_vach: 2
+  kinh_day: 8.38
+
+derived:
+  canh_rong: "(W - 2*a) / n_canh"
+  canh_cao: "H - a_head - g_floor"
+  kinh_canh_rong: "canh_rong - d_kinh_ngang"
+  kinh_canh_cao: "canh_cao - d_kinh_cao"
+  kinh_vach_rong: "vach_w - 2*mat_dung_vach"
+  kinh_vach_cao: "H - 2*mat_dung_vach"
+  op_chan: "W - 2*a - 2"
+  noi_khung: "H - 20"
+
+parts:
+  # Khung bao cửa đi
+  - { role: KHUNG_BAO, profile: "17/BWD-X3328S", name: "Khung bao cửa đi 55", qty: 2, length: "H", angle: "45-90" }
+  - { role: KHUNG_BAO, profile: "17/BWD-X3328S", name: "Khung bao cửa đi 55", qty: 1, length: "W", angle: "45-45" }
+
+  # Cánh cửa đi
+  - { role: CANH_DUNG, profile: "17/BWD-X3303S", name: "Cánh cửa đi 55", qty: "2*n_canh", length: "canh_cao", angle: "45-90" }
+  - { role: CANH_NGANG_TREN, profile: "17/BWD-X3303S", name: "Cánh cửa đi 55", qty: "n_canh", length: "canh_rong", angle: "45-45" }
+  - { role: CANH_NGANG_DUOI, profile: "BWD-X3304S", name: "Ngang cánh dưới 55", qty: "n_canh", length: "canh_rong + gia_ngang_duoi", angle: "90-90" }
+  - { role: DO_DONG, profile: "BWD-X3323S", name: "Đố động cửa đi 55", qty: 1, length: "canh_cao", angle: "45-45" }
+
+  # Vách kính cố định 2 bên (mỗi ô: 2 dọc + 2 ngang)
+  - { role: KHUNG_VACH, profile: "17/BWD-X3209S", name: "Khung bao vách", qty: "2*n_vach", length: "H", angle: "45-90" }
+  - { role: KHUNG_VACH, profile: "17/BWD-X3209S", name: "Khung bao vách", qty: "2*n_vach", length: "vach_w", angle: "45-45" }
+
+  # Sập kính: cửa 2 dọc + 2 ngang mỗi tấm; vách 1 dọc + 1 ngang mỗi ô
+  - { role: SAP_KINH, profile: "BWD-X3295", name: "Sập kính cửa đi", qty: "2*n_canh", length: "kinh_canh_cao", angle: "90-90" }
+  - { role: SAP_KINH, profile: "BWD-X3295", name: "Sập kính cửa đi", qty: "2*n_canh", length: "kinh_canh_rong", angle: "90-90" }
+  - { role: SAP_KINH_VACH, profile: "BWD-X3295", name: "Sập kính vách kính", qty: "n_vach", length: "kinh_vach_cao", angle: "45-45" }
+  - { role: SAP_KINH_VACH, profile: "BWD-X3295", name: "Sập kính vách kính", qty: "n_vach", length: "kinh_vach_rong", angle: "45-45" }
+
+  # Phụ kiện nhôm
+  - { role: OP_CHAN, profile: "BWD-X3329S", name: "Ốp chân cửa đi 55", qty: 1, length: "op_chan", angle: "90-90" }
+  - { role: NOI_KHUNG, profile: "BWD-X03300", name: "Nối khung", qty: "n_vach", length: "noi_khung", angle: "45-45" }
+
+glass:
+  - { code: KINH_CANH, qty: "n_canh", width: "kinh_canh_rong", height: "kinh_canh_cao", thickness: "kinh_day" }
+  - { code: KINH_VACH, qty: "n_vach", width: "kinh_vach_rong", height: "kinh_vach_cao", thickness: "kinh_day" }
