@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Check, Ruler, TriangleAlert } from "lucide-react";
+import { Check, Download, Loader2, Ruler, TriangleAlert } from "lucide-react";
 import type {
   AccessoryLine,
   BomPart,
@@ -13,6 +13,7 @@ import type {
 import { BomView } from "@/features/takeoff/components/bom-view";
 import { Alert } from "@/components/shared/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -26,6 +27,7 @@ import { formatNumber, formatVnd } from "@/lib/format";
 export type CombinedPreviewItem = {
   key: string;
   name: string;
+  categoryCode: string;
   width: number;
   height: number;
   quantity: number;
@@ -95,7 +97,15 @@ function mergeResults(items: CombinedPreviewItem[]): TakeoffResult | null {
   };
 }
 
-export function PreviewCombined({ items }: { items: CombinedPreviewItem[] }) {
+export function PreviewCombined({
+  items,
+  exporting = false,
+  onExport,
+}: {
+  items: CombinedPreviewItem[];
+  exporting?: boolean;
+  onExport?: () => void;
+}) {
   const merged = useMemo(() => mergeResults(items), [items]);
   const warningCount = items.filter((item) => item.preview.pricing.warnings.length > 0).length;
   const warnings = useMemo(() => {
@@ -122,14 +132,26 @@ export function PreviewCombined({ items }: { items: CombinedPreviewItem[] }) {
             BOM tất cả · {items.length} kiểu mở
           </p>
         </div>
-        <div className="text-right">
-          <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tổng tạm tính</p>
-          <p className="text-lg font-semibold tabular-nums text-brand-950">
-            {warningCount > 0
-              ? `${formatVnd(total)} · ${warningCount} kiểu chưa đủ giá`
-              : formatVnd(total)}
-          </p>
-          <p className="text-[11px] text-muted-foreground">Chưa gồm VAT, theo thông số đang nhập</p>
+        <div className="flex items-center gap-3">
+          {onExport ? (
+            <Button variant="outline" onClick={onExport} disabled={exporting}>
+              {exporting ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <Download className="size-4" />
+              )}
+              {exporting ? "Đang xuất…" : "Xuất Excel"}
+            </Button>
+          ) : null}
+          <div className="text-right">
+            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Tổng tạm tính</p>
+            <p className="text-lg font-semibold tabular-nums text-brand-950">
+              {warningCount > 0
+                ? `${formatVnd(total)} · ${warningCount} kiểu chưa đủ giá`
+                : formatVnd(total)}
+            </p>
+            <p className="text-[11px] text-muted-foreground">Chưa gồm VAT, theo thông số đang nhập</p>
+          </div>
         </div>
       </div>
 

@@ -10,6 +10,7 @@ import { useOpenings, useVariants } from "@/features/catalog/hooks";
 import { useRule } from "@/features/rules/hooks";
 import { useCreateCuttingRun, usePreviewTakeoff } from "@/features/takeoff/hooks";
 import type { CuttingRunView, TakeoffLineInput, TakeoffLineView } from "@/features/takeoff/types";
+import { exportPreviewToExcel } from "@/features/takeoff/export/preview-excel";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Alert } from "@/components/shared/alert";
 import { Badge } from "@/components/ui/badge";
@@ -93,6 +94,7 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
   const [cuttingRun, setCuttingRun] = useState<CuttingRunView | null>(null);
   const [cuttingError, setCuttingError] = useState<string | null>(null);
   const [showAllPreview, setShowAllPreview] = useState(false);
+  const [exportingExcel, setExportingExcel] = useState(false);
   const [lines, setLines] = useState<WizardLine[]>([]);
 
   const ruleQuery = useRule(canViewRules ? opening?.ruleCode : undefined);
@@ -171,6 +173,7 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
         {
           key: item.id,
           name: item.name,
+          categoryCode: item.categoryCode,
           width: draft.width,
           height: draft.height,
           quantity: draft.quantity,
@@ -401,6 +404,34 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
     }
   }
 
+  async function handleExportExcel() {
+    if (combinedItems.length === 0) return;
+    setExportingExcel(true);
+    try {
+      await exportPreviewToExcel(
+        combinedItems.map((item) => ({
+          name: item.name,
+          ruleCode: item.preview.ruleCode,
+          categoryCode: item.categoryCode,
+          width: item.width,
+          height: item.height,
+          quantity: item.quantity,
+          variables: item.preview.result.variables,
+          preview: item.preview,
+        })),
+      );
+      toast.success("Đã xuất file Excel");
+    } catch (caught) {
+      toast.error(
+        caught instanceof Error && caught.message
+          ? caught.message
+          : "Xuất Excel thất bại. Vui lòng thử lại.",
+      );
+    } finally {
+      setExportingExcel(false);
+    }
+  }
+
   function addLine() {
     if (!opening || !variant) return;
     const draft = drafts[opening.id];
@@ -593,7 +624,11 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
                 onBack={returnToOpeningSelection}
               />
               {showAllPreview && combinedItems.length > 0 ? (
-                <PreviewCombined items={combinedItems} />
+                <PreviewCombined
+                  items={combinedItems}
+                  exporting={exportingExcel}
+                  onExport={handleExportExcel}
+                />
               ) : null}
             </div>
           ) : (
