@@ -3,19 +3,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowRight, Boxes, Ruler, ScanLine, ShoppingCart } from "lucide-react";
+import { ArrowRight, Boxes, Calculator, Check, Loader2, Ruler, ScanLine, ShoppingCart } from "lucide-react";
+import { toast } from "sonner";
 import type { OpeningType, SystemVariant } from "@/features/catalog/types";
 import { useOpenings, useVariants } from "@/features/catalog/hooks";
 import { useRule } from "@/features/rules/hooks";
 import { useCreateCuttingRun, usePreviewTakeoff } from "@/features/takeoff/hooks";
-import type { CuttingRunView, TakeoffLineView } from "@/features/takeoff/types";
+import type { CuttingRunView, TakeoffLineInput, TakeoffLineView } from "@/features/takeoff/types";
 import { useAuth } from "@/components/providers/auth-provider";
 import { Alert } from "@/components/shared/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { ApiError } from "@/lib/api/problem";
 import { categoryName } from "@/lib/constants";
 import { formatNumber, formatVnd } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { StepCategory } from "./wizard/step-category";
 import { StepDimensions } from "./wizard/step-dimensions";
 import { StepOpening } from "./wizard/step-opening";
@@ -23,6 +26,51 @@ import { StepReview } from "./wizard/step-review";
 import { StepSystem } from "./wizard/step-system";
 import type { WizardLine } from "./wizard/types";
 import { WIZARD_STEPS, WizardStepper } from "./wizard/wizard-stepper";
+import { PreviewCombined } from "./wizard/preview-combined";
+import type { CombinedPreviewItem } from "./wizard/preview-combined";
+
+type DimensionDraft = {
+  openingCode: string;
+  categoryCode: string;
+  width: number;
+  height: number;
+  quantity: number;
+  params: Record<string, number>;
+  preview: TakeoffLineView | null;
+  previewKey: string | null;
+  previewError: string | null;
+};
+
+function cleanParamsOf(params: Record<string, number>) {
+  const result: Record<string, number> = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (Number.isFinite(value)) result[key] = value;
+  }
+  return result;
+}
+
+function draftKey(ruleCode: string, draft: DimensionDraft) {
+  return JSON.stringify({
+    rule: ruleCode,
+    W: draft.width,
+    H: draft.height,
+    params: cleanParamsOf(draft.params),
+  });
+}
+
+function defaultDraft(item: OpeningType): DimensionDraft {
+  return {
+    openingCode: item.code,
+    categoryCode: item.categoryCode,
+    width: 2000,
+    height: 2400,
+    quantity: 1,
+    params: {},
+    preview: null,
+    previewKey: null,
+    previewError: null,
+  };
+}
 
 export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" }) {
   const searchParams = useSearchParams();
@@ -38,17 +86,13 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
   const [categoryCodes, setCategoryCodes] = useState<string[]>([]);
   const [selectedOpenings, setSelectedOpenings] = useState<OpeningType[]>([]);
   const [pendingOpenings, setPendingOpenings] = useState<OpeningType[]>([]);
+  const [batchOpenings, setBatchOpenings] = useState<OpeningType[]>([]);
   const [openingBatchInProgress, setOpeningBatchInProgress] = useState(false);
   const [opening, setOpening] = useState<OpeningType | null>(null);
-  const [width, setWidth] = useState(2000);
-  const [height, setHeight] = useState(2400);
-  const [quantity, setQuantity] = useState(1);
-  const [params, setParams] = useState<Record<string, number>>({});
-  const [preview, setPreview] = useState<TakeoffLineView | null>(null);
-  const [previewKey, setPreviewKey] = useState<string | null>(null);
-  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, DimensionDraft>>({});
   const [cuttingRun, setCuttingRun] = useState<CuttingRunView | null>(null);
   const [cuttingError, setCuttingError] = useState<string | null>(null);
+  const [showAllPreview, setShowAllPreview] = useState(false);
   const [lines, setLines] = useState<WizardLine[]>([]);
 
   const ruleQuery = useRule(canViewRules ? opening?.ruleCode : undefined);
@@ -82,49 +126,72 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
     if (!found) return;
     prefillDetailRef.current = true;
     setCategoryCodes([found.categoryCode]);
-    setOpening(found);
+    selectOpening(found);
     setStep(3);
   }, [openingsForPrefill.data, openingParam, variant]);
 
   useEffect(() => {
     if (!opening || !ruleQuery.data || ruleQuery.data.code !== opening.ruleCode) return;
-    setParams(ruleQuery.data.params);
-    setPreview(null);
-    setPreviewKey(null);
-    setPreviewError(null);
+    setDrafts((prev) => {
+      const draft = prev[opening.id];
+      if (!draft || Object.keys(draft.params).length > 0) return prev;
+      const withParams = { ...draft, params: { ...ruleQuery.data.params } };
+      // preview tính với params rỗng (engine dùng mặc định của rule) — khi rule nạp params
+      // mặc định thì refresh key để không bị đánh dấu stale giả, trừ khi W/H đã đổi sau khi tính
+      if (draft.preview && draft.previewKey) {
+        try {
+          const parsed = JSON.parse(draft.previewKey) as { rule?: string; W?: number; H?: number };
+          if (parsed && parsed.rule === opening.ruleCode && parsed.W === draft.width && parsed.H === draft.height) {
+            withParams.previewKey = draftKey(opening.ruleCode, withParams);
+          }
+        } catch {
+          // giữ nguyên key cũ
+        }
+      }
+      return { ...prev, [opening.id]: withParams };
+    });
   }, [opening, ruleQuery.data]);
 
-  const cleanParams = useMemo(() => {
-    const result: Record<string, number> = {};
-    for (const [key, value] of Object.entries(params)) {
-      if (Number.isFinite(value)) result[key] = value;
-    }
-    return result;
-  }, [params]);
-
-  const currentKey = useMemo(
-    () =>
-      JSON.stringify({
-        rule: opening?.ruleCode ?? "",
-        W: width,
-        H: height,
-        params: cleanParams,
-      }),
-    [opening?.ruleCode, width, height, cleanParams],
+  const activeDraft = opening ? drafts[opening.id] ?? null : null;
+  const activeKey = useMemo(
+    () => (opening && activeDraft ? draftKey(opening.ruleCode, activeDraft) : null),
+    [activeDraft, opening],
   );
-  const previewStale = Boolean(preview) && previewKey !== currentKey;
+  const previewStale = Boolean(
+    activeDraft?.preview && activeDraft.previewKey !== activeKey,
+  );
+
+  const combinedItems = useMemo<CombinedPreviewItem[]>(() => {
+    if (batchOpenings.length <= 1) return [];
+    const addedKeys = new Set(lines.map((line) => `${line.categoryCode}/${line.openingCode}`));
+    return batchOpenings.flatMap((item) => {
+      const draft = drafts[item.id];
+      if (!draft?.preview) return [];
+      return [
+        {
+          key: item.id,
+          name: item.name,
+          width: draft.width,
+          height: draft.height,
+          quantity: draft.quantity,
+          preview: draft.preview,
+          stale: draft.previewKey !== draftKey(item.ruleCode, draft),
+          added: addedKeys.has(`${item.categoryCode}/${item.code}`),
+        },
+      ];
+    });
+  }, [batchOpenings, drafts, lines]);
 
   function selectVariant(next: SystemVariant) {
     setVariant(next);
     setCategoryCodes([]);
     setSelectedOpenings([]);
     setPendingOpenings([]);
+    setBatchOpenings([]);
     setOpeningBatchInProgress(false);
     setOpening(null);
-    setPreview(null);
-    setPreviewKey(null);
-    setPreviewError(null);
-    setParams({});
+    setShowAllPreview(false);
+    setDrafts({});
   }
 
   function toggleCategory(code: string) {
@@ -136,24 +203,31 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
     if (removingCategory) {
       setSelectedOpenings((current) => current.filter((item) => item.categoryCode !== code));
       setPendingOpenings((current) => current.filter((item) => item.categoryCode !== code));
+      setDrafts((prev) => {
+        const next: Record<string, DimensionDraft> = {};
+        for (const [id, draft] of Object.entries(prev)) {
+          if (draft.categoryCode !== code) next[id] = draft;
+        }
+        return next;
+      });
     }
     if (removingCurrentOpening) {
       setOpening(null);
-      setPreview(null);
-      setPreviewKey(null);
-      setPreviewError(null);
+      setShowAllPreview(false);
     }
+  }
+
+  function updateDraft(id: string, patch: Partial<DimensionDraft>) {
+    setDrafts((prev) =>
+      prev[id] ? { ...prev, [id]: { ...prev[id], ...patch } } : prev,
+    );
   }
 
   function selectOpening(next: OpeningType) {
     setOpening(next);
-    setWidth(2000);
-    setHeight(2400);
-    setQuantity(1);
-    setParams({});
-    setPreview(null);
-    setPreviewKey(null);
-    setPreviewError(null);
+    setDrafts((prev) =>
+      prev[next.id] ? prev : { ...prev, [next.id]: defaultDraft(next) },
+    );
   }
 
   function toggleOpening(next: OpeningType) {
@@ -167,9 +241,11 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
   function startOpeningBatch() {
     const [first, ...remaining] = selectedOpenings;
     if (!first) return;
+    setBatchOpenings(selectedOpenings);
     setSelectedOpenings([]);
     setPendingOpenings(remaining);
     setOpeningBatchInProgress(true);
+    setShowAllPreview(false);
     selectOpening(first);
     setStep(3);
   }
@@ -191,51 +267,159 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
 
   async function handlePreview() {
     if (!opening) return;
-    setPreviewError(null);
-    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 200 || height < 200) {
-      setPreviewError("Chiều rộng và chiều cao tối thiểu 200 mm.");
+    const draft = drafts[opening.id];
+    if (!draft) return;
+    setShowAllPreview(false);
+    const setError = (message: string | null) =>
+      setDrafts((prev) =>
+        prev[opening.id] ? { ...prev, [opening.id]: { ...prev[opening.id], previewError: message } } : prev,
+      );
+    setError(null);
+    if (
+      !Number.isFinite(draft.width) ||
+      !Number.isFinite(draft.height) ||
+      draft.width < 200 ||
+      draft.height < 200
+    ) {
+      setError("Chiều rộng và chiều cao tối thiểu 200 mm.");
       return;
     }
     try {
       const views = await previewMutation.mutateAsync([
         {
           ruleCode: opening.ruleCode,
-          quantity,
-          input: { W: width, H: height, ...cleanParams },
+          quantity: draft.quantity,
+          input: { W: draft.width, H: draft.height, ...cleanParamsOf(draft.params) },
         },
       ]);
       const first = views[0];
       if (!first) {
-        setPreview(null);
-        setPreviewError("Máy chủ không trả về kết quả bóc tách.");
+        setDrafts((prev) =>
+          prev[opening.id]
+            ? {
+                ...prev,
+                [opening.id]: { ...prev[opening.id], preview: null, previewKey: null, previewError: "Máy chủ không trả về kết quả bóc tách." },
+              }
+            : prev,
+        );
         return;
       }
-      setPreview(first);
-      setPreviewKey(currentKey);
+      const key = draftKey(opening.ruleCode, draft);
+      setDrafts((prev) =>
+        prev[opening.id]
+          ? { ...prev, [opening.id]: { ...prev[opening.id], preview: first, previewKey: key, previewError: null } }
+          : prev,
+      );
     } catch (caught) {
-      setPreview(null);
-      setPreviewKey(null);
-      setPreviewError(
-        caught instanceof ApiError ? caught.message : "Không tính được BOM. Vui lòng thử lại.",
+      setDrafts((prev) =>
+        prev[opening.id]
+          ? {
+              ...prev,
+              [opening.id]: {
+                ...prev[opening.id],
+                preview: null,
+                previewKey: null,
+                previewError:
+                  caught instanceof ApiError ? caught.message : "Không tính được BOM. Vui lòng thử lại.",
+              },
+            }
+          : prev,
       );
     }
   }
 
+  async function handlePreviewAll() {
+    if (batchOpenings.length === 0) return;
+    const pending: { id: string; ruleCode: string; key: string; request: TakeoffLineInput }[] = [];
+    const errors: Record<string, string> = {};
+    const created: Record<string, DimensionDraft> = {};
+    for (const item of batchOpenings) {
+      const draft = drafts[item.id] ?? (created[item.id] = defaultDraft(item));
+      if (
+        !Number.isFinite(draft.width) ||
+        !Number.isFinite(draft.height) ||
+        draft.width < 200 ||
+        draft.height < 200
+      ) {
+        errors[item.id] = "Chiều rộng và chiều cao tối thiểu 200 mm.";
+        continue;
+      }
+      pending.push({
+        id: item.id,
+        ruleCode: item.ruleCode,
+        // key tính từ giá trị lúc gọi — nếu người dùng sửa trong lúc chờ thì preview được đánh dấu stale
+        key: draftKey(item.ruleCode, draft),
+        request: {
+          ruleCode: item.ruleCode,
+          quantity: draft.quantity,
+          input: { W: draft.width, H: draft.height, ...cleanParamsOf(draft.params) },
+        },
+      });
+    }
+    setDrafts((prev) => {
+      const next = { ...prev, ...created };
+      for (const item of batchOpenings) {
+        const draft = next[item.id];
+        if (!draft) continue;
+        next[item.id] = { ...draft, previewError: errors[item.id] ?? null };
+      }
+      return next;
+    });
+    if (pending.length === 0) return;
+    try {
+      const views = await previewMutation.mutateAsync(pending.map((p) => p.request));
+      const computed: { id: string; view: TakeoffLineView; key: string }[] = [];
+      pending.forEach((p, index) => {
+        const view = views[index];
+        if (view) computed.push({ id: p.id, view, key: p.key });
+      });
+      setDrafts((prev) => {
+        const next = { ...prev, ...created };
+        for (const item of computed) {
+          const draft = next[item.id];
+          if (!draft) continue;
+          next[item.id] = { ...draft, preview: item.view, previewKey: item.key, previewError: null };
+        }
+        return next;
+      });
+      if (computed.length > 0) {
+        setShowAllPreview(true);
+        toast.success(`Đã tính BOM cho ${computed.length} kiểu mở`);
+      }
+    } catch (caught) {
+      const message =
+        caught instanceof ApiError ? caught.message : "Không tính được BOM. Vui lòng thử lại.";
+      setDrafts((prev) => {
+        const next = { ...prev, ...created };
+        for (const p of pending) {
+          const draft = next[p.id];
+          if (!draft) continue;
+          next[p.id] = { ...draft, previewError: message };
+        }
+        return next;
+      });
+    }
+  }
+
   function addLine() {
-    if (!preview || previewStale || !opening || !variant) return;
+    if (!opening || !variant) return;
+    const draft = drafts[opening.id];
+    if (!draft?.preview || draft.previewKey !== draftKey(opening.ruleCode, draft)) return;
     const line: WizardLine = {
       key: `${Date.now()}-${lines.length}`,
       ruleCode: opening.ruleCode,
       variantCode: variant.code,
       categoryCode: opening.categoryCode,
       openingCode: opening.code,
-      quantity,
-      input: { ...preview.input },
-      view: { ...preview, quantity, amount: preview.unitCost * quantity },
+      quantity: draft.quantity,
+      input: { ...draft.preview.input },
+      view: {
+        ...draft.preview,
+        quantity: draft.quantity,
+        amount: draft.preview.unitCost * draft.quantity,
+      },
     };
     setLines((prev) => [...prev, line]);
-    setPreview(null);
-    setPreviewKey(null);
     setCuttingRun(null);
     setCuttingError(null);
     const [next, ...remaining] = pendingOpenings;
@@ -352,34 +536,66 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
         ) : null}
 
         {step === 3 ? (
-          opening && variant ? (
-            <StepDimensions
-              opening={opening}
-              rule={ruleQuery.data}
-              ruleLoading={canViewRules && ruleQuery.isLoading}
-              ruleError={
-                canViewRules && ruleQuery.isError
-                  ? ruleQuery.error instanceof Error
-                    ? ruleQuery.error.message
-                    : "Lỗi tải rule"
-                  : null
-              }
-              width={width}
-              height={height}
-              quantity={quantity}
-              params={params}
-              onWidth={(value) => setWidth(value)}
-              onHeight={(value) => setHeight(value)}
-              onQuantity={setQuantity}
-              onParam={(key, value) => setParams((prev) => ({ ...prev, [key]: value }))}
-              preview={preview}
-              previewStale={previewStale}
-              previewError={previewError}
-              previewing={previewMutation.isPending}
-              onPreview={handlePreview}
-              onAdd={addLine}
-              onBack={returnToOpeningSelection}
-            />
+          opening && variant && activeDraft ? (
+            <div className="space-y-4">
+              {batchOpenings.length > 1 ? (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <OpeningTabs
+                    openings={batchOpenings}
+                    activeId={opening.id}
+                    addedKeys={new Set(lines.map((line) => `${line.categoryCode}/${line.openingCode}`))}
+                    onSelect={selectOpening}
+                  />
+                  <Button
+                    variant="outline"
+                    onClick={handlePreviewAll}
+                    disabled={previewMutation.isPending}
+                    className="shrink-0"
+                  >
+                    {previewMutation.isPending ? (
+                      <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                      <Calculator className="size-4" />
+                    )}
+                    Tính BOM tất cả
+                  </Button>
+                </div>
+              ) : null}
+              <StepDimensions
+                key={opening.id}
+                opening={opening}
+                rule={ruleQuery.data}
+                ruleLoading={canViewRules && ruleQuery.isLoading}
+                ruleError={
+                  canViewRules && ruleQuery.isError
+                    ? ruleQuery.error instanceof Error
+                      ? ruleQuery.error.message
+                      : "Lỗi tải rule"
+                    : null
+                }
+                width={activeDraft.width}
+                height={activeDraft.height}
+                quantity={activeDraft.quantity}
+                params={activeDraft.params}
+                onWidth={(value) => updateDraft(opening.id, { width: value })}
+                onHeight={(value) => updateDraft(opening.id, { height: value })}
+                onQuantity={(value) => updateDraft(opening.id, { quantity: value })}
+                onParam={(key, value) =>
+                  updateDraft(opening.id, { params: { ...activeDraft.params, [key]: value } })
+                }
+                preview={activeDraft.preview}
+                previewStale={previewStale}
+                previewError={activeDraft.previewError}
+                previewing={previewMutation.isPending}
+                hidePreview={showAllPreview}
+                onPreview={handlePreview}
+                onAdd={addLine}
+                onBack={returnToOpeningSelection}
+              />
+              {showAllPreview && combinedItems.length > 0 ? (
+                <PreviewCombined items={combinedItems} />
+              ) : null}
+            </div>
           ) : (
             <InvalidStep onBack={() => setStep(2)} />
           )
@@ -405,7 +621,8 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
               setOpening(null);
               setPendingOpenings([]);
               setOpeningBatchInProgress(false);
-              setPreview(null);
+              setBatchOpenings([]);
+              setShowAllPreview(false);
               setSelectedOpenings([]);
               setStep(2);
             }}
@@ -438,7 +655,11 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
             <SummaryRow
               icon={Ruler}
               label="Kích thước"
-              value={opening ? `${formatNumber(width)} × ${formatNumber(height)} mm` : "—"}
+              value={
+                opening && activeDraft
+                  ? `${formatNumber(activeDraft.width)} × ${formatNumber(activeDraft.height)} mm`
+                  : "—"
+              }
             />
             <SummaryRow
               icon={ShoppingCart}
@@ -513,6 +734,47 @@ function SummaryRow({
         {value}
         {extra ? <span className="block text-[10px] text-muted-foreground">{extra}</span> : null}
       </span>
+    </div>
+  );
+}
+
+function OpeningTabs({
+  openings,
+  activeId,
+  addedKeys,
+  onSelect,
+}: {
+  openings: OpeningType[];
+  activeId: string;
+  addedKeys: Set<string>;
+  onSelect: (opening: OpeningType) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {openings.map((item) => {
+        const active = item.id === activeId;
+        const added = addedKeys.has(`${item.categoryCode}/${item.code}`);
+        return (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => onSelect(item)}
+            className={cn(
+              "inline-flex max-w-full items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-medium transition-colors",
+              active
+                ? "border-brand-950 bg-brand-950 text-white"
+                : "border-border bg-card text-brand-950 hover:border-brand-300",
+            )}
+          >
+            {added ? (
+              <Check className={cn("size-3.5 shrink-0", active ? "text-emerald-300" : "text-emerald-600")} />
+            ) : (
+              <Ruler className="size-3.5 shrink-0 opacity-70" />
+            )}
+            <span className="truncate">{item.name}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

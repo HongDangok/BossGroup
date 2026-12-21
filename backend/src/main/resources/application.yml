@@ -3,6 +3,10 @@ spring:
     name: boctach
   profiles:
     default: dev
+  servlet:
+    multipart:
+      max-file-size: ${APP_UPLOAD_MAX_FILE_SIZE:25MB}
+      max-request-size: ${APP_UPLOAD_MAX_REQUEST_SIZE:30MB}
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/boctach}
     username: ${DB_USER:boctach}
@@ -57,3 +61,6 @@ app:
     allowed-origins: ${APP_CORS_ORIGINS:http://localhost:3000}
   pricing:
     default-vat-rate: ${APP_DEFAULT_VAT_RATE:0.08}
+  cad:
+    # Đường dẫn tới LibreDWG dwg2dxf (để chuyển file .dwg). Bỏ trống thì chỉ nhận .dxf.
+    dwg2dxf-path: ${DWG2DXF_PATH:}

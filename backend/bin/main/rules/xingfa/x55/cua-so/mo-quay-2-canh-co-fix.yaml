@@ -1,0 +1,61 @@
+code: X55-CS-MQ2-FIX
+name: "Cửa sổ mở quay 2 cánh có fix - nhôm 1.2 mm"
+system: xingfa/x55
+category: cua-so
+opening: mo-quay-2-canh-co-fix
+version: 2
+effectiveFrom: 2026-12-19
+
+# Đầu vào (engine truyền): W, H (mm, kích thước sản xuất khung bao).
+# h_fix: chiều cao quạt kính fix phía trên, tính từ mép ngoài khung trên (đường tâm chia fix/cánh).
+# Công thức suy ra từ "Cửa sổ 2 cánh X55+ fix.dwg" — xem docs/nghiep-vu/cong-thuc-x55-cua-so-mo-quay-2-canh-co-fix.md
+params:
+  n_canh: 2
+  h_fix: 500
+  lap: 25            # cánh lấn khung: chân chủ khung 20 + khe hở 5 (3 bên)
+  khe_giua: 5        # khe giữa 2 cánh
+  cao_do_T: 50       # chiều cao đố T (profile X3313S)
+  lap_do: 12.5       # phần đố T nằm dưới đường tâm fix, cánh lấn lên
+  tenon: 20          # đố T thò vào chân khung mỗi đầu (= bề rộng chân chủ khung)
+  khe_do_dong: 30    # khe đầu đố động mỗi đầu (chờ phụ kiện đầu cánh)
+  d_kinh_canh: 58    # trừ kính cánh mỗi cạnh (bậc kính profile X3202S)
+  lep_kinh_fix: 31.2 # lép kính fix mỗi bên (bậc kính profile X3318S)
+  kinh_day: 8.38
+
+derived:
+  canh_rong: "(W - 2*lap - khe_giua) / n_canh"
+  canh_cao: "H - h_fix - (cao_do_T - lap_do)"
+  do_T: "W - 2*tenon"
+  do_dong: "canh_cao - 2*khe_do_dong"
+  kinh_canh_rong: "canh_rong - 2*d_kinh_canh"
+  kinh_canh_cao: "canh_cao - 2*d_kinh_canh"
+  kinh_fix_rong: "W - 2*lep_kinh_fix"
+  kinh_fix_cao: "h_fix - cao_do_T"
+  nep_fix: "W - 2*cao_do_T"
+
+parts:
+  # Khung bao (4 góc cắt 45 độ)
+  - { role: KHUNG_BAO, profile: "BWD-X3318S", name: "Khung bao cửa sổ 55+", qty: 2, length: "H", angle: "45-45" }
+  - { role: KHUNG_BAO, profile: "BWD-X3318S", name: "Khung bao cửa sổ 55+", qty: 2, length: "W", angle: "45-45" }
+
+  # Đố T ngang giữ kính fix (thò 20mm vào 2 chân khung)
+  - { role: DO_T, profile: "BWD-X3313S", name: "Đố T cửa sổ 55+", qty: 1, length: "do_T", angle: "90-90" }
+
+  # Cánh mở quay (mỗi cánh 2 đứng 45-90 + 2 ngang trên 45-45 + 2 ngang dưới 90-90)
+  - { role: CANH_DUNG, profile: "BWD-X3202S", name: "Cánh cửa sổ 55+", qty: "2*n_canh", length: "canh_cao", angle: "45-90" }
+  - { role: CANH_NGANG_TREN, profile: "BWD-X3202S", name: "Cánh cửa sổ 55+", qty: "n_canh", length: "canh_rong", angle: "45-45" }
+  - { role: CANH_NGANG_DUOI, profile: "BWD-X3202S", name: "Ngang cánh dưới 55+", qty: "n_canh", length: "canh_rong", angle: "90-90" }
+
+  # Đố động gắn cánh (cánh 1, chia kính cánh)
+  - { role: DO_DONG, profile: "BWD-X3323S", name: "Đố động cửa sổ 55+", qty: 1, length: "do_dong", angle: "90-90" }
+
+  # Sập kính cánh: mỗi tấm kính 2 dọc + 2 ngang
+  - { role: SAP_KINH, profile: "BWD-X3295", name: "Sập kính cánh", qty: "2*n_canh", length: "kinh_canh_cao", angle: "90-90" }
+  - { role: SAP_KINH, profile: "BWD-X3295", name: "Sập kính cánh", qty: "2*n_canh", length: "kinh_canh_rong", angle: "90-90" }
+
+  # Nẹp giữ kính fix trên + dưới (nẹp giữa 2 chân chủ khung)
+  - { role: NEP_KINH, profile: "BWD-X3296", name: "Nẹp kính fix", qty: 2, length: "nep_fix", angle: "90-90" }
+
+glass:
+  - { code: KINH_CANH, qty: "n_canh", width: "kinh_canh_rong", height: "kinh_canh_cao", thickness: "kinh_day" }
+  - { code: KINH_FIX, qty: 1, width: "kinh_fix_rong", height: "kinh_fix_cao", thickness: "kinh_day" }

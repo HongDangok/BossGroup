@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Stage, Layer, Line, Text, Circle, Group, Rect } from "react-konva";
+import { Stage, Layer, Line, Text, Circle, Group, Rect, Image as KonvaImage, Transformer } from "react-konva";
+import type Konva from "konva";
 import {
   Hand,
+  ImagePlus,
   Layers,
   Maximize2,
   MousePointer2,
@@ -20,6 +22,14 @@ import { cn } from "@/lib/utils";
 type Tool = "pan" | "select" | "measure";
 type View = { scale: number; tx: number; ty: number };
 type Point = { x: number; y: number };
+type CanvasImage = {
+  id: string;
+  el: HTMLImageElement;
+  x: number; // mép trái (CAD, mm)
+  y: number; // mép trên (CAD, mm — trục y CAD hướng lên)
+  wMm: number;
+  hMm: number;
+};
 type StagePointerEvent = {
   evt: { clientX: number; clientY: number; deltaY?: number; preventDefault: () => void };
   canceled?: boolean;
@@ -47,11 +57,16 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
   const [tool, setTool] = useState<Tool>("pan");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [measure, setMeasure] = useState<{ a: Point; b: Point | null } | null>(null);
+  const [measuring, setMeasuring] = useState(false);
   const [cursorMm, setCursorMm] = useState<Point | null>(null);
   const [layers, setLayers] = useState(() =>
     scene.layers.map((layer) => ({ ...layer, visible: true })),
   );
   const [layersOpen, setLayersOpen] = useState(true);
+  const [images, setImages] = useState<CanvasImage[]>([]);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const trRef = useRef<Konva.Transformer | null>(null);
+  const imageNodeRefs = useRef(new Map<string, Konva.Image>());
   const fittedRef = useRef(false);
   const panRef = useRef<{ startX: number; startY: number; tx: number; ty: number } | null>(null);
   const measureRef = useRef(false);
@@ -90,32 +105,100 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
     setView({ scale, tx, ty });
   }, [scene.meta.bbox]);
 
-  // observe container size and fit once
+  // observe container size (cho Konva Stage)
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
     const ro = new ResizeObserver(() => {
       const { width, height } = el.getBoundingClientRect();
       setSize({ w: width, h: height });
-      if (!fittedRef.current && width > 0 && height > 0) {
-        fittedRef.current = true;
-        const { width: bw, height: bh, minX, maxY } = scene.meta.bbox;
-        const padding = 24;
-        const scale = Math.min((width - padding * 2) / bw, (height - padding * 2) / bh);
-        const tx = (width - bw * scale) / 2 - minX * scale;
-        const ty = (height - bh * scale) / 2 + maxY * scale;
-        setView({ scale, tx, ty });
-      }
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [scene.meta.bbox]);
+  }, []);
+
+  // scene mới -> cho phép fit lại (chỉ fit khi đã đo được khung, không fit lại khi resize)
+  useEffect(() => {
+    setLayers(scene.layers.map((layer) => ({ ...layer, visible: true })));
+    fittedRef.current = false;
+  }, [scene]);
+
+  // fit vào khung một lần cho mỗi scene
+  useEffect(() => {
+    if (fittedRef.current) return;
+    const el = wrapperRef.current;
+    if (!el) return;
+    const { width, height } = el.getBoundingClientRect();
+    if (width === 0 || height === 0) return;
+    let { width: bw, height: bh, minX, maxY } = scene.meta.bbox;
+    if (bw <= 0 || bh <= 0) { bw = 1000; bh = 1000; minX = 0; maxY = 1000; }
+    const padding = 24;
+    const scale = Math.min((width - padding * 2) / bw, (height - padding * 2) / bh);
+    const tx = (width - bw * scale) / 2 - minX * scale;
+    const ty = (height - bh * scale) / 2 + maxY * scale;
+    setView({ scale, tx, ty });
+    fittedRef.current = true;
+  }, [scene, size]);
 
   // selected entity summary
   const selected = useMemo(
     () => entities.find((entity) => entity.id === selectedId) ?? null,
     [entities, selectedId],
   );
+  const selectedImage = useMemo(
+    () => images.find((img) => img.id === selectedId) ?? null,
+    [images, selectedId],
+  );
+
+  // gắn/bỏ Transformer vào ảnh đang chọn (chỉ ở chế độ chọn)
+  useEffect(() => {
+    const tr = trRef.current;
+    if (!tr) return;
+    const node = tool === "select" && selectedImage ? imageNodeRefs.current.get(selectedImage.id) : null;
+    tr.nodes(node ? [node] : []);
+    tr.getLayer()?.batchDraw();
+  }, [tool, selectedImage, images, view]);
+
+  // ---------- chèn ảnh ----------
+
+  const onPickImages = (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    const cw = rect?.width ?? 800;
+    const ch = rect?.height ?? 600;
+    for (const file of Array.from(files)) {
+      const url = URL.createObjectURL(file);
+      const img = new window.Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        // đặt giữa khung nhìn, cạnh dài ~320px
+        const fitPx = 320 / Math.max(img.width, img.height);
+        const scale = Math.max(view.scale, 1e-6);
+        const wMm = (img.width * fitPx) / scale;
+        const hMm = (img.height * fitPx) / scale;
+        const cx = (cw / 2 - view.tx) / scale;
+        const cy = (view.ty - ch / 2) / scale;
+        const id = `anh-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        setImages((cur) => [...cur, { id, el: img, x: cx - wMm / 2, y: cy - hMm / 2, wMm, hMm }]);
+        setSelectedId(id);
+      };
+      img.src = url;
+    }
+  };
+
+  // xoá ảnh đang chọn bằng phím Delete
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!selectedImage) return;
+      if (e.key !== "Delete" && e.key !== "Backspace") return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      setImages((cur) => cur.filter((img) => img.id !== selectedImage.id));
+      setSelectedId(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedImage]);
 
   // ---------- pointer logic ----------
 
@@ -133,6 +216,7 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
     }
     if (tool === "measure") {
       measureRef.current = true;
+      setMeasuring(true);
       const mm = mmFromPx(x, y);
       setMeasure({ a: mm, b: mm });
       return;
@@ -162,6 +246,7 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
   const onStagePointerUp = () => {
     panRef.current = null;
     measureRef.current = false;
+    setMeasuring(false);
   };
 
   const onWheel = (e: StagePointerEvent) => {
@@ -191,10 +276,9 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
     setView({ scale: next, tx: cx - cadX * next, ty: cy + cadY * next });
   };
 
-  let measureLabel = "";
+  let measureValue: number | null = null;
   if (measure && measure.a && measure.b) {
-    const d = Math.hypot(measure.b.x - measure.a.x, measure.b.y - measure.a.y);
-    measureLabel = `${Math.round(d)} mm`;
+    measureValue = Math.hypot(measure.b.x - measure.a.x, measure.b.y - measure.a.y);
   }
 
   // ---------- hit areas ----------
@@ -233,6 +317,15 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
   const cursor =
     tool === "pan" ? (panRef.current ? "grabbing" : "grab") : tool === "measure" ? "crosshair" : "default";
 
+  const selection = selectedImage
+    ? { kind: "ảnh", id: selectedImage.id }
+    : selected
+      ? {
+          kind: selected.kind === "text" || selected.kind === "mtext" ? "chữ" : "phần tử",
+          id: selected.id,
+        }
+      : null;
+
   return (
     <div className="relative flex flex-col">
       {/* toolbar */}
@@ -265,7 +358,19 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
           <ToolbarButton onClick={() => zoomBy(1 / 1.3)} icon={ZoomOut} label="Thu nhỏ" title="Thu nhỏ" />
           <ToolbarButton onClick={fit} icon={Maximize2} label="Vừa khung" title="Vừa khung (F)" />
           <ToolbarButton onClick={() => { setSelectedId(null); setMeasure(null); }} icon={RotateCcw} label="Đặt lại" title="Đặt lại chọn & đo" />
+          <ToolbarButton onClick={() => fileRef.current?.click()} icon={ImagePlus} label="Thêm ảnh" title="Thêm ảnh vào bản vẽ" />
         </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            onPickImages(e.target.files);
+            e.target.value = "";
+          }}
+        />
         <span className="ml-auto text-[11px] tabular-nums text-muted-foreground">
           {Math.round(view.scale * 100) / 100} px/mm
         </span>
@@ -297,6 +402,71 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
           }}
         >
           <Layer>
+            {/* ảnh chèn vào bản vẽ */}
+            {images.map((img) => (
+              <KonvaImage
+                key={img.id}
+                image={img.el}
+                x={px(img.x)}
+                y={py(img.y + img.hMm)}
+                width={img.wMm * view.scale}
+                height={img.hMm * view.scale}
+                draggable={tool === "select"}
+                listening={tool === "select"}
+                ref={(node) => {
+                  if (node) imageNodeRefs.current.set(img.id, node);
+                  else imageNodeRefs.current.delete(img.id);
+                }}
+                onClick={(e) => {
+                  e.cancelBubble = true;
+                  setSelectedId((id) => (id === img.id ? null : img.id));
+                }}
+                onTap={(e) => {
+                  e.cancelBubble = true;
+                  setSelectedId((id) => (id === img.id ? null : img.id));
+                }}
+                onDragEnd={(e) => {
+                  const node = e.target;
+                  const nx = (node.x() - view.tx) / view.scale;
+                  const nyTop = (view.ty - node.y()) / view.scale - img.hMm;
+                  setImages((cur) =>
+                    cur.map((it) => (it.id === img.id ? { ...it, x: nx, y: nyTop } : it)),
+                  );
+                }}
+                onTransformEnd={(e) => {
+                  const node = e.target;
+                  const sx = node.scaleX();
+                  const sy = node.scaleY();
+                  node.scale({ x: 1, y: 1 });
+                  const wMm = img.wMm * sx;
+                  const hMm = img.hMm * sy;
+                  const nx = (node.x() - view.tx) / view.scale;
+                  const nyTop = (view.ty - node.y()) / view.scale - hMm;
+                  setImages((cur) =>
+                    cur.map((it) => (it.id === img.id ? { ...it, x: nx, y: nyTop, wMm, hMm } : it)),
+                  );
+                }}
+              />
+            ))}
+
+            <Transformer
+              ref={trRef}
+              rotateEnabled={false}
+              keepRatio={false}
+              anchorSize={9}
+              anchorCornerRadius={2}
+              anchorFill="#ffffff"
+              anchorStroke="#b45309"
+              anchorStrokeWidth={1.5}
+              borderStroke="#b45309"
+              borderStrokeWidth={1.25}
+              borderDash={[4, 3]}
+              listening={tool === "select"}
+              boundBoxFunc={(oldBox, newBox) =>
+                newBox.width < 10 || newBox.height < 10 ? oldBox : newBox
+              }
+            />
+
             {tool === "select"
               ? hitAreas.map((area) => (
                   <Line
@@ -326,13 +496,26 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
                 layerColor={layerMap.get(selected.layer)?.color ?? "#f6c453"}
               />
             ) : null}
+            {selectedImage ? (
+              <Rect
+                x={px(selectedImage.x)}
+                y={py(selectedImage.y + selectedImage.hMm)}
+                width={selectedImage.wMm * view.scale}
+                height={selectedImage.hMm * view.scale}
+                stroke="#f6c453"
+                strokeWidth={2}
+                dash={[6, 4]}
+                listening={false}
+              />
+            ) : null}
 
-            {/* measure rubber band */}
+            {/* measure rubber band — ô thông số chỉ hiện sau khi thả chuột */}
             {measure && measure.a && measure.b ? (
               <MeasureBand
                 a={{ x: px(measure.a.x), y: py(measure.a.y) }}
                 b={{ x: px(measure.b.x), y: py(measure.b.y) }}
-                label={measureLabel}
+                value={measureValue ?? 0}
+                showLabel={!measuring}
               />
             ) : null}
           </Layer>
@@ -391,12 +574,12 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
           ) : (
             <span className="text-slate-400">Di chuột lên bản vẽ</span>
           )}
-          {selected ? (
+          {selection ? (
             <>
               <span className="h-3 w-px bg-slate-300" />
               <span className="inline-flex items-center gap-1 text-amber-700">
-                Đã chọn: {selected.kind === "text" || selected.kind === "mtext" ? "chữ" : "phần tử"}{" "}
-                <span className="font-mono text-slate-800">{selected.id}</span>
+                Đã chọn: {selection.kind}{" "}
+                <span className="font-mono text-slate-800">{selection.id}</span>
               </span>
               <span className="pointer-events-auto inline-flex">
                 <button
@@ -466,14 +649,22 @@ function SelectionHighlight({
 function MeasureBand({
   a,
   b,
-  label,
+  value,
+  showLabel,
 }: {
   a: { x: number; y: number };
   b: { x: number; y: number };
-  label: string;
+  value: number;
+  showLabel: boolean;
 }) {
   const mx = (a.x + b.x) / 2;
   const my = (a.y + b.y) / 2;
+  // Số đậm + đơn vị "mm" chữ nhỏ; ô tự giãn theo số nên không bao giờ bị xuống dòng
+  const num = String(Math.round(value));
+  const numW = num.length * 8.4; // bề rộng ký tự mono 13px bold
+  const unitW = 15;
+  const w = Math.max(52, numW + unitW + 16);
+  const h = 26;
   return (
     <Group>
       <Circle x={a.x} y={a.y} radius={4} fill="#b45309" stroke="#ffffff" strokeWidth={1.5} />
@@ -481,32 +672,42 @@ function MeasureBand({
       <Line
         points={[a.x, a.y, b.x, b.y]}
         stroke="#b45309"
-        strokeWidth={2.5}
+        strokeWidth={1.75}
         dash={[8, 6]}
       />
-      <Group x={mx} y={my}>
-        <Rect
-          x={-34}
-          y={-14}
-          width={68}
-          height={28}
-          cornerRadius={7}
-          fill="#ffffff"
-          stroke="#b45309"
-          strokeWidth={1.5}
-        />
-        <Text
-          text={label}
-          x={0}
-          y={-7}
-          fontSize={13}
-          fontFamily="JetBrains Mono, monospace"
-          fontStyle="bold"
-          fill="#b45309"
-          align="center"
-          width={68}
-        />
-      </Group>
+      {showLabel ? (
+        <Group x={mx} y={my}>
+          <Rect
+            x={-w / 2}
+            y={-h / 2}
+            width={w}
+            height={h}
+            cornerRadius={6}
+            fill="#ffffff"
+            stroke="#b45309"
+            strokeWidth={1.25}
+          />
+          <Text
+            text={num}
+            x={-w / 2 + 8}
+            y={-h / 2 + 5}
+            width={numW}
+            fontSize={13}
+            fontFamily="JetBrains Mono, monospace"
+            fontStyle="bold"
+            fill="#b45309"
+          />
+          <Text
+            text="mm"
+            x={-w / 2 + 8 + numW + 1}
+            y={-h / 2 + 9}
+            width={unitW}
+            fontSize={9}
+            fontFamily="JetBrains Mono, monospace"
+            fill="#b45309"
+          />
+        </Group>
+      ) : null}
     </Group>
   );
 }
@@ -537,7 +738,6 @@ function ToolbarButton({
       )}
     >
       <Icon className="size-4" />
-      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }

@@ -1,11 +1,16 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { CircuitBoard, FileSpreadsheet, Info, Ruler, Wrench } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { CircuitBoard, FileSpreadsheet, FileUp, Info, Ruler, Wrench } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Alert } from "@/components/shared/alert";
+import { EmptyState } from "@/components/shared/feedback";
 import { formatNumber } from "@/lib/format";
+import { readProblem } from "@/lib/api/problem";
+import { parseDxfToScene } from "../dxf-to-scene";
+import { EMPTY_SCENE } from "../empty-scene";
 import type { DrawingScene, BomSheet } from "../types";
 import { DrawingViewer } from "./drawing-viewer";
 
@@ -17,30 +22,96 @@ const TABS: Array<{ key: TabKey; label: string; icon: typeof CircuitBoard }> = [
   { key: "specs", label: "Thông số", icon: Info },
 ];
 
-export function DrawingTab({ scene, bom }: { scene: DrawingScene; bom: BomSheet }) {
+export function DrawingTab({ bom = null }: { bom?: BomSheet | null }) {
   const [active, setActive] = useState<TabKey>("drawing");
+  const [scene, setScene] = useState<DrawingScene | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const cadInputRef = useRef<HTMLInputElement>(null);
 
-  const counts = scene.meta.counts;
+  async function onCadFile(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const lower = file.name.toLowerCase();
+      let dxfText: string;
+      if (lower.endsWith(".dxf")) {
+        dxfText = await file.text();
+      } else if (lower.endsWith(".dwg")) {
+        const form = new FormData();
+        form.append("file", file);
+        const res = await fetch("/api/proxy/cad/convert", {
+          method: "POST",
+          body: form,
+          credentials: "same-origin",
+        });
+        if (!res.ok) {
+          const problem = await readProblem(res).catch(() => null);
+          throw new Error(problem?.detail ?? `Không nạp được file DWG (lỗi ${res.status})`);
+        }
+        dxfText = ((await res.json()) as { dxf: string }).dxf;
+      } else {
+        throw new Error("Chỉ hỗ trợ file .dxf hoặc .dwg");
+      }
+      setScene(parseDxfToScene(dxfText, file.name));
+      setActive("drawing");
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : "Không nạp được bản vẽ");
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  const counts = scene?.meta.counts;
   const dims = useMemo(
-    () => scene.entities.filter((entity) => entity.kind === "dimension"),
-    [scene.entities],
+    () => scene?.entities.filter((entity) => entity.kind === "dimension") ?? [],
+    [scene],
   );
 
   return (
     <div className="space-y-5">
+      {/* Mô tả "Xem bản vẽ kỹ thuật và thao tác trực tiếp trên bản vẽ bằng React Konva —
+          kéo, phóng to, chọn phần tử, đo khoảng cách." — đã ẩn khỏi giao diện theo yêu cầu */}
       <PageHeader
         eyebrow="Bản vẽ & bóc tách"
         title="Bản vẽ kỹ thuật"
-        description="Xem bản vẽ kỹ thuật mẫu kèm thử thao tác trực tiếp trên bản vẽ bằng React Konva — kéo, phóng to, chọn phần tử, đo khoảng cách."
         actions={
-          <Button asChild variant="outline">
-            <a href="/takeoff/new" title="Bóc tách wizard">
-              <Wrench className="size-4" />
-              Bóc tách mới
-            </a>
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              onClick={() => cadInputRef.current?.click()}
+              disabled={uploading}
+            >
+              <FileUp className="size-4" />
+              {uploading ? "Đang nạp…" : "Nạp bản vẽ"}
+            </Button>
+            <Button asChild variant="outline">
+              <a href="/takeoff/new" title="Bóc tách wizard">
+                <Wrench className="size-4" />
+                Bóc tách mới
+              </a>
+            </Button>
+            <input
+              ref={cadInputRef}
+              type="file"
+              accept=".dxf,.dwg"
+              className="hidden"
+              onChange={(e) => {
+                void onCadFile(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </>
         }
       />
+
+      {uploadError ? (
+        <Alert tone="warning" title="Không nạp được bản vẽ">
+          {uploadError}
+        </Alert>
+      ) : null}
 
       <Tabs value={active} onValueChange={(value) => setActive(value as TabKey)}>
         <TabsList className="w-full sm:w-auto">
@@ -53,10 +124,11 @@ export function DrawingTab({ scene, bom }: { scene: DrawingScene; bom: BomSheet 
         </TabsList>
 
         <TabsContent value="drawing" className="mt-4">
-          <DrawingViewer scene={scene} />
+          <DrawingViewer scene={scene ?? EMPTY_SCENE} />
         </TabsContent>
 
         <TabsContent value="bom" className="mt-4">
+          {bom ? (
           <div className="surface overflow-hidden">
             <div className="border-b border-border/70 px-4 py-3">
               <p className="eyebrow">BOM tham chiếu</p>
@@ -93,9 +165,17 @@ export function DrawingTab({ scene, bom }: { scene: DrawingScene; bom: BomSheet 
               </table>
             </div>
           </div>
+          ) : (
+            <EmptyState
+              icon={FileSpreadsheet}
+              title="Chưa có BOM tham chiếu"
+              description="BOM sẽ hiển thị tại đây đi kèm bản vẽ khi được nạp vào hệ thống."
+            />
+          )}
         </TabsContent>
 
         <TabsContent value="specs" className="mt-4">
+          {scene ? (
           <div className="grid gap-4 lg:grid-cols-2">
             <div className="surface p-5">
               <p className="eyebrow">Bản vẽ</p>
@@ -144,6 +224,13 @@ export function DrawingTab({ scene, bom }: { scene: DrawingScene; bom: BomSheet 
               </div>
             </div>
           </div>
+          ) : (
+            <EmptyState
+              icon={Info}
+              title="Chưa có thông số"
+              description="Thông số kỹ thuật sẽ hiển thị tại đây đi kèm bản vẽ khi được nạp vào hệ thống."
+            />
+          )}
         </TabsContent>
       </Tabs>
     </div>

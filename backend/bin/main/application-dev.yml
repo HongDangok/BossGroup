@@ -4,6 +4,10 @@ spring:
       hibernate:
         format_sql: false
 
+app:
+  cad:
+    dwg2dxf-path: tools/libredwg/dwg2dxf.exe
+
 logging:
   level:
     vn.bossgroup.boctach: DEBUG

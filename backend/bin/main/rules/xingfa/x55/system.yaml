@@ -20,3 +20,7 @@ profiles:
   - { code: "BWD-X3295", role: SAP_KINH, name: "Sập kính" }
   - { code: "BWD-X3329S", role: OP_CHAN, name: "Ốp chân cửa đi 55" }
   - { code: "BWD-X03300", role: NOI_KHUNG, name: "Nối khung" }
+  - { code: "BWD-X3318S", role: KHUNG_BAO, name: "Khung bao cửa sổ 55+" }
+  - { code: "BWD-X3202S", role: CANH, name: "Cánh cửa sổ 55+" }
+  - { code: "BWD-X3313S", role: DO_T, name: "Đố T cửa sổ 55+" }
+  - { code: "BWD-X3296", role: NEP_KINH, name: "Nẹp kính fix 55+" }

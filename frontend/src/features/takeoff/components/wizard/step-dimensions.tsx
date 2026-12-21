@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowLeft, Calculator, Loader2, Plus, Ruler, SlidersHorizontal } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, Calculator, DraftingCompass, Loader2, Plus, Ruler, SlidersHorizontal } from "lucide-react";
 import type { OpeningType } from "@/features/catalog/types";
 import type { RuleDetail } from "@/features/rules/types";
 import type { TakeoffLineView } from "@/features/takeoff/types";
@@ -11,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatNumber, formatVnd } from "@/lib/format";
+import { TechnicalDrawingDialog } from "./technical-drawing-dialog";
 
 function NumberField({
   id,
@@ -73,6 +75,7 @@ export function StepDimensions({
   previewStale,
   previewError,
   previewing,
+  hidePreview = false,
   onPreview,
   onAdd,
   onBack,
@@ -93,6 +96,7 @@ export function StepDimensions({
   previewStale: boolean;
   previewError?: string | null;
   previewing: boolean;
+  hidePreview?: boolean;
   onPreview: () => void;
   onAdd: () => void;
   onBack: () => void;
@@ -101,6 +105,7 @@ export function StepDimensions({
     ([, value]) => Number.isFinite(value),
   );
   const ruleReady = rule?.ready !== false;
+  const [drawingOpen, setDrawingOpen] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -196,6 +201,10 @@ export function StepDimensions({
           {previewing ? <Loader2 className="size-4 animate-spin" /> : <Calculator className="size-4" />}
           {previewing ? "Đang tính…" : "Tính BOM & giá"}
         </Button>
+        <Button variant="outline" onClick={() => setDrawingOpen(true)}>
+          <DraftingCompass className="size-4" />
+          Bản vẽ kỹ thuật
+        </Button>
         {preview && previewStale ? (
           <span className="text-[11px] text-gold-700">
             Thông số đã thay đổi — bấm tính lại trước khi thêm vào giỏ.
@@ -205,7 +214,7 @@ export function StepDimensions({
 
       {previewError ? <Alert tone="danger" title="Không tính được BOM">{previewError}</Alert> : null}
 
-      {preview ? (
+      {preview && !hidePreview ? (
         <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -252,6 +261,15 @@ export function StepDimensions({
           Thêm vào giỏ
         </Button>
       </div>
+
+      <TechnicalDrawingDialog
+        open={drawingOpen}
+        onOpenChange={setDrawingOpen}
+        opening={opening}
+        params={params}
+        width={width}
+        height={height}
+      />
     </div>
   );
 }

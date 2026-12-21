@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Alert } from "@/components/shared/alert";
 import { ArrowLeft, ArrowRight, Check, DoorOpen, KeyRound } from "lucide-react";
 import type { OpeningType, SystemVariant } from "@/features/catalog/types";
@@ -11,6 +12,12 @@ import { ReadyBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { categoryName } from "@/lib/constants";
+import { openingImage } from "@/features/takeoff/opening-images";
+
+// Thời gian nhấn giữ trên màn cảm ứng trước khi hiện pop-up ảnh
+const LONG_PRESS_MS = 350;
+
+type PreviewState = { opening: OpeningType; rect: DOMRect };
 
 export function StepOpening({
   variant,
@@ -34,6 +41,9 @@ export function StepOpening({
   canViewRules: boolean;
 }) {
   const [continueAttempted, setContinueAttempted] = useState(false);
+  const [preview, setPreview] = useState<PreviewState | null>(null);
+  const pressTimerRef = useRef<number | null>(null);
+  const recentTouchRef = useRef(false);
   const openings = useOpenings(variant.code);
   const rules = useRules(canViewRules);
   const ruleMap = new Map(
@@ -53,6 +63,52 @@ export function StepOpening({
     setContinueAttempted(false);
     onNext();
   }
+
+  // Kiểu mở không có ảnh -> để trống (không hiện pop-up)
+  const showPreview = useCallback((opening: OpeningType, el: HTMLElement) => {
+    if (!openingImage(opening)) return;
+    setPreview({ opening, rect: el.getBoundingClientRect() });
+  }, []);
+
+  const hidePreview = useCallback(() => setPreview(null), []);
+
+  function handleTouchStart(opening: OpeningType, el: HTMLElement) {
+    if (pressTimerRef.current) window.clearTimeout(pressTimerRef.current);
+    pressTimerRef.current = window.setTimeout(() => {
+      pressTimerRef.current = null;
+      showPreview(opening, el);
+    }, LONG_PRESS_MS);
+  }
+
+  function cancelTouchPress() {
+    if (pressTimerRef.current) {
+      window.clearTimeout(pressTimerRef.current);
+      pressTimerRef.current = null;
+    }
+    setPreview(null);
+  }
+
+  // Cuộn trang hoặc bấm Esc thì đóng pop-up để ảnh không "tách rời" thẻ
+  useEffect(() => {
+    if (!preview) return;
+    const onScroll = () => setPreview(null);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreview(null);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [preview]);
+
+  useEffect(
+    () => () => {
+      if (pressTimerRef.current) window.clearTimeout(pressTimerRef.current);
+    },
+    [],
+  );
 
   return (
     <div className="space-y-5">
@@ -84,9 +140,34 @@ export function StepOpening({
                   key={item.id}
                   type="button"
                   aria-pressed={selected}
-                  onClick={() => onToggle(item)}
+                  onClick={() => {
+                    cancelTouchPress();
+                    hidePreview();
+                    onToggle(item);
+                  }}
+                  onMouseEnter={(e) => {
+                    // Chạm tay trên di động cũng sinh sự kiện chuột ảo -> bỏ qua
+                    if (recentTouchRef.current) return;
+                    showPreview(item, e.currentTarget);
+                  }}
+                  onMouseLeave={hidePreview}
+                  onFocus={(e) => showPreview(item, e.currentTarget)}
+                  onBlur={hidePreview}
+                  onTouchStart={(e) => {
+                    recentTouchRef.current = true;
+                    window.setTimeout(() => {
+                      recentTouchRef.current = false;
+                    }, 600);
+                    handleTouchStart(item, e.currentTarget);
+                  }}
+                  onTouchMove={cancelTouchPress}
+                  onTouchEnd={cancelTouchPress}
+                  onTouchCancel={cancelTouchPress}
+                  onContextMenu={(e) => {
+                    if (preview) e.preventDefault();
+                  }}
                   className={cn(
-                    "flex items-start gap-3 rounded-xl border p-4 text-left transition-all",
+                    "flex select-none items-start gap-3 rounded-xl border p-4 text-left transition-all [-webkit-touch-callout:none]",
                     selected
                       ? "border-brand-300 bg-brand-50/70 shadow-soft ring-1 ring-brand-200"
                       : "border-border bg-card hover:border-brand-200 hover:shadow-soft",
@@ -149,6 +230,51 @@ export function StepOpening({
           </Button>
         </div>
       </div>
+
+      {preview ? <OpeningPreviewPopover preview={preview} /> : null}
     </div>
+  );
+}
+
+/**
+ * Pop-up ảnh nổi: desktop hiện khi rê chuột, di động hiện khi nhấn giữ.
+ * Render qua portal + position fixed nên không bị khung chứa cắt mất.
+ */
+function OpeningPreviewPopover({ preview }: { preview: PreviewState }) {
+  const image = openingImage(preview.opening);
+  if (!image) return null;
+
+  const POPOVER_WIDTH = 240;
+  const POPOVER_HEIGHT_ESTIMATE = 250;
+  const rect = preview.rect;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  const rawLeft = rect.left + rect.width / 2 - POPOVER_WIDTH / 2;
+  const left = Math.min(Math.max(8, rawLeft), Math.max(8, vw - POPOVER_WIDTH - 8));
+  const showAbove = rect.top > POPOVER_HEIGHT_ESTIMATE + 12;
+  const top = showAbove ? rect.top - 8 : Math.min(rect.bottom + 8, Math.max(8, vh - POPOVER_HEIGHT_ESTIMATE));
+
+  return createPortal(
+    <div
+      role="tooltip"
+      className="pointer-events-none fixed z-50 w-60 rounded-xl border border-border bg-card p-2 shadow-lift animate-in fade-in duration-150"
+      style={{
+        left,
+        top,
+        transform: showAbove ? "translate(0, -100%)" : "translate(0, 0)",
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={image}
+        alt={`Ảnh minh họa ${preview.opening.name}`}
+        className="h-44 w-full rounded-lg bg-white object-contain p-1.5"
+      />
+      <p className="mt-1.5 line-clamp-2 px-1 text-xs font-semibold text-brand-950">
+        {preview.opening.name}
+      </p>
+    </div>,
+    document.body,
   );
 }
