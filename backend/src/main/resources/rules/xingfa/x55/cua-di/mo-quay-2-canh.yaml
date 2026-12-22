@@ -60,3 +60,24 @@ parts:
 glass:
   - { code: KINH_CANH, qty: "n_canh", width: "kinh_canh_rong", height: "kinh_canh_cao", thickness: "kinh_day" }
   - { code: KINH_VACH, qty: "n_vach", width: "kinh_vach_rong", height: "kinh_vach_cao", thickness: "kinh_day" }
+
+# BOM chuẩn "Cửa đi 2 cánh - X55" (2. Phụ kiện.xls), biến thể mặc định "Chìa 1 bên";
+# VIB19 gộp 2 dòng nguồn (2+3); số lượng theo bộ 2 cánh.
+accessories:
+  - { code: "MSB28/I", name: "Thân khóa đa điểm", unit: "cái", qty: 1 }
+  - { code: "MZS20", name: "Tay nắm cửa đi mở quay", unit: "đôi", qty: 1 }
+  - { code: "KMB180A", name: "Miệng khóa cửa hai cánh", unit: "cái", qty: 1 }
+  - { code: "KIL3047/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở trong", unit: "cái", qty: 1 }
+  - { code: "ZA1-6A", name: "Vấu cửa hai cánh", unit: "cái", qty: 2 }
+  - { code: "N39", name: "Biên khóa cửa đi 2 cánh", unit: "cái", qty: 2 }
+  - { code: "LHD63-R", name: "Bản lề 3D-63 Phải", unit: "bộ", qty: 3 }
+  - { code: "LHD63-L", name: "Bản lề 3D-63 Trái", unit: "bộ", qty: 3 }
+  - { code: "BD", name: "Bịt đầu đố động cửa đi", unit: "cái", qty: 1 }
+  - { code: "CDG10B + MCX160A", name: "Chốt bật KinLong", unit: "chiếc", qty: 2 }
+  - { code: "SK30", name: "Đế chốt đố động", unit: "cái", qty: 1 }
+  - { code: "ASLP20.04.38", name: "Hố chốt cánh phụ", unit: "chiếc", qty: 1 }
+  - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 4 }
+  - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 4 }
+  - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 34 }
+  - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 5 }
+  - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 4 }

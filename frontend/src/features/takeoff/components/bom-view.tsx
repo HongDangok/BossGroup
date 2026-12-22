@@ -20,6 +20,14 @@ import { EmptyState } from "@/components/shared/feedback";
 import { PricingTable } from "./pricing-table";
 import { formatArea, formatMm, formatNumber } from "@/lib/format";
 import { profileRoleLabel } from "@/lib/constants";
+import {
+  BAR_NOMINAL_MM,
+  BAR_USABLE_MM,
+  CUT_LOSS_MM,
+  REMNANT_MIN_MM,
+  formatPieces,
+  optimizeBars,
+} from "@/features/takeoff/bar-estimate";
 import { cn } from "@/lib/utils";
 
 function VariablesPanel({ variables }: { variables: Record<string, number> }) {
@@ -82,6 +90,63 @@ export function BomView({
           ? "accessories"
           : "variables";
 
+  const barPlans = useMemo(() => {
+    const byCode = new Map<string, { lengthMm: number; qty: number }[]>();
+    for (const part of result.parts) {
+      const code = part.profile ?? "(không mã)";
+      const list = byCode.get(code) ?? [];
+      list.push({ lengthMm: part.length, qty: part.qty * quantity });
+      byCode.set(code, list);
+    }
+    const rows = [...byCode.entries()].map(([code, items]) => ({
+      code,
+      totalQty: items.reduce((sum, item) => sum + item.qty, 0),
+      plan: optimizeBars(items),
+    }));
+    rows.sort((a, b) => b.plan.cuts.length - a.plan.cuts.length || a.code.localeCompare(b.code));
+    return rows;
+  }, [result.parts, quantity]);
+  const totalOversized = barPlans.reduce((sum, row) => sum + row.plan.oversized, 0);
+  const totals = useMemo(() => {
+    let partQty = 0;
+    let partMeters = 0;
+    for (const part of result.parts) {
+      partQty += part.qty * quantity;
+      partMeters += (part.length * part.qty * quantity) / 1000;
+    }
+    let glassQty = 0;
+    let glassArea = 0;
+    for (const glass of result.glass) {
+      glassQty += glass.qty * quantity;
+      glassArea += glass.areaM2 * glass.qty * quantity;
+    }
+    let panelQty = 0;
+    let panelArea = 0;
+    for (const panel of result.panels) {
+      panelQty += panel.qty * quantity;
+      panelArea += panel.areaM2 * panel.qty * quantity;
+    }
+    let accessoryQty = 0;
+    for (const accessory of result.accessories) {
+      accessoryQty += accessory.qty * quantity;
+    }
+    let planQty = 0;
+    let planBars = 0;
+    let remnantCount = 0;
+    let remnantMm = 0;
+    for (const row of barPlans) {
+      planQty += row.totalQty;
+      planBars += row.plan.cuts.length;
+      for (const cut of row.plan.cuts) {
+        if (cut.remnant > REMNANT_MIN_MM) {
+          remnantCount += 1;
+          remnantMm += cut.remnant;
+        }
+      }
+    }
+    return { partQty, partMeters, glassQty, glassArea, panelQty, panelArea, accessoryQty, planQty, planBars, remnantCount, remnantMm };
+  }, [result, quantity, barPlans]);
+
   if (!hasBom) {
     return (
       <div className={cn("space-y-3", className)}>
@@ -133,6 +198,7 @@ export function BomView({
           {result.parts.length === 0 ? (
             <EmptyState icon={Package} title="Không có thanh nhôm" />
           ) : (
+            <div className="space-y-2">
             <div className="rounded-xl border border-border/70">
               <Table>
                 <TableHeader>
@@ -176,6 +242,77 @@ export function BomView({
                 </TableBody>
               </Table>
             </div>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              Tổng cộng: {formatNumber(totals.partQty)} thanh ·{" "}
+              {formatNumber(totals.partMeters, 2)} m nhôm
+            </p>
+            {barPlans.length > 0 ? (
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-3">
+                <p className="text-[12px] font-semibold text-foreground">
+                  Tối ưu cây nhôm {BAR_NOMINAL_MM}mm — thực dụng {formatNumber(BAR_USABLE_MM)}mm,
+                  bù hao cắt {CUT_LOSS_MM}mm/lần cắt, đoạn dư &gt; {REMNANT_MIN_MM}mm tái sử dụng
+                  được
+                </p>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead>Mã profile</TableHead>
+                      <TableHead className="text-right">Tổng thanh</TableHead>
+                      <TableHead className="text-right">Số cây tối ưu</TableHead>
+                      <TableHead>Chi tiết cắt từng cây</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {barPlans.map((row) => (
+                      <TableRow key={row.code}>
+                        <TableCell className="font-mono text-[12px] font-medium">{row.code}</TableCell>
+                        <TableCell className="text-right tabular-nums">{row.totalQty}</TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">
+                          {row.plan.cuts.length}
+                        </TableCell>
+                        <TableCell className="text-[11px] leading-relaxed">
+                          <div className="flex flex-col gap-0.5">
+                            {row.plan.cuts.map((cut, cutIndex) => (
+                              <span key={cutIndex}>
+                                <span className="font-medium text-foreground">
+                                  Cây {cutIndex + 1}:
+                                </span>{" "}
+                                <span className="font-mono">{formatPieces(cut.pieces)}</span>
+                                <span className="text-muted-foreground">
+                                  {" "}· dùng {formatNumber(cut.used, 1)}mm · dư{" "}
+                                  {formatNumber(cut.remnant)}mm
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    <TableRow>
+                      <TableCell className="text-[12px] font-semibold">TỔNG CỘNG</TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        {formatNumber(totals.planQty)}
+                      </TableCell>
+                      <TableCell className="text-right font-semibold tabular-nums">
+                        {formatNumber(totals.planBars)}
+                      </TableCell>
+                      <TableCell className="text-[11px] text-muted-foreground">
+                        {totals.remnantCount > 0
+                          ? `${formatNumber(totals.remnantCount)} đoạn dư tái sử dụng · tổng ${formatNumber(totals.remnantMm)} mm`
+                          : "—"}
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+                {totalOversized > 0 ? (
+                  <p className="text-[11px] text-gold-700">
+                    {totalOversized} thanh dài hơn {formatNumber(BAR_USABLE_MM)}mm — không ghép được
+                    trên cây 6000, cần cây dài hơn.
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+            </div>
           )}
         </TabsContent>
 
@@ -183,6 +320,7 @@ export function BomView({
         {result.glass.length === 0 ? (
           <EmptyState icon={SquareStack} title="Không có hạng mục kính" />
         ) : (
+          <div className="space-y-2">
           <div className="rounded-xl border border-border/70">
             <Table>
               <TableHeader>
@@ -213,6 +351,10 @@ export function BomView({
               </TableBody>
             </Table>
           </div>
+          <p className="text-[11px] font-medium text-muted-foreground">
+            Tổng cộng: {formatNumber(totals.glassQty)} tấm · {formatNumber(totals.glassArea, 2)} m²
+          </p>
+          </div>
         )}
       </TabsContent>
 
@@ -220,6 +362,7 @@ export function BomView({
         {result.panels.length === 0 ? (
           <EmptyState icon={PanelsTopLeft} title="Không có panel/lam" />
         ) : (
+          <div className="space-y-2">
           <div className="rounded-xl border border-border/70">
             <Table>
               <TableHeader>
@@ -250,6 +393,10 @@ export function BomView({
               </TableBody>
             </Table>
           </div>
+          <p className="text-[11px] font-medium text-muted-foreground">
+            Tổng cộng: {formatNumber(totals.panelQty)} tấm · {formatNumber(totals.panelArea, 2)} m²
+          </p>
+          </div>
         )}
       </TabsContent>
 
@@ -257,6 +404,7 @@ export function BomView({
         {result.accessories.length === 0 ? (
           <EmptyState icon={Calculator} title="Không có phụ kiện" />
         ) : (
+          <div className="space-y-2">
           <div className="grid gap-2 sm:grid-cols-2">
             {result.accessories.map((line, index) => (
               <div
@@ -273,6 +421,10 @@ export function BomView({
                 </div>
               </div>
             ))}
+          </div>
+          <p className="text-[11px] font-medium text-muted-foreground">
+            Tổng cộng: {formatNumber(totals.accessoryQty)} (cộng số lượng mọi phụ kiện)
+          </p>
           </div>
         )}
       </TabsContent>

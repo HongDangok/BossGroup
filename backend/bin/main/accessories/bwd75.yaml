@@ -1,0 +1,482 @@
+# BOM chuẩn phụ kiện hệ bwd75 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: bwd75
+name: "BWD75"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-so-mo-quay-hat-bwd75
+    name: "Cửa sổ mở Quay Hất - BWD75"
+    active: false
+    items:
+      - { code: "PH904.00.012L", name: "Tay nắm cửa Trái", unit: "bộ", qty: 0 }
+      - { code: "PH904.00.012R", name: "Tay nắm cửa Phải", unit: "bộ", qty: 0 }
+      - { code: "B.LD.M05EA75B", name: "Vít tay nắm cửa sổ bằng inox", unit: "con", qty: 0 }
+      - { code: "SP07.12.65C021X", name: "Trục vuông", unit: "cái", qty: 0 }
+      - { code: "CTA81.20.38RH5", name: "Bộ phu kiện quay hất Phải", unit: "bộ", qty: 0 }
+      - { code: "CTA81.20.38LH5", name: "Bộ phu kiện quay hất Trái", unit: "bộ", qty: 0 }
+      - { code: "AMCT10.00.021", name: "Chuyển động góc", unit: "bộ", qty: 0 }
+      - { code: "ALR23.00.021", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "ALP10.00.021", name: "Vấu khóa", unit: "cái", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "Tay Nắm Trái"
+        items:
+          - { code: "AMCT10.00.021", note: "Dùng khi cửa / Cao>1200 / Rộng>600 / Mỗi loại 1 cái" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: cua-so-mo-hat-bwd75
+    name: "Cửa sổ mở hất - BWD75"
+    active: false
+    items:
+      - { code: "PH903.00.012", name: "Tay nắm trục vuông", unit: "bộ", qty: 0 }
+      - { code: "B.LD.M05EA75B", name: "Vít tay nắm cửa sổ bằng inox", unit: "con", qty: 0 }
+      - { code: "AH207.00.012H5", name: "Tay nắm lưỡi gà", unit: "bộ", qty: 0 }
+      - { code: "AHF35.60C", name: "Lưỡi gà 75", unit: "chiếc", qty: 0 }
+      - { code: "TTC31.35.069X", name: "T chuyển động", unit: "chiếc", qty: 0 }
+      - { code: "SP07.12.65C021X", name: "Trục vuông", unit: "cái", qty: 0 }
+      - { code: "AGC31.35.1T011", name: "Hộp chuyển động", unit: "bộ", qty: 0 }
+      - { code: "CGC20.00.012", name: "Hộp chuyển động tay nắm", unit: "bộ", qty: 0 }
+      - { code: "ALR28.06.021H4", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ASB20.20.021H4", name: "Chốt rãnh C", unit: "cái", qty: 0 }
+      - { code: "ASLP20.00.021", name: "Vấu chốt cánh phụ", unit: "cái", qty: 0 }
+      - { code: "FH05.2216.14C38", name: "Bản lề ma sát (chịu tải 50Kg)", unit: "cặp", qty: 0 }
+      - { code: "FH06.2316.12C38L", name: "Bản lề ma sát Trái (chịu tải 80Kg)", unit: "cặp", qty: 0 }
+      - { code: "FH06.2316.12C38R", name: "Bản lề ma sát Phải (chịu tải 80Kg)", unit: "cặp", qty: 0 }
+      - { code: "TR14.13.16.12C38", name: "Thanh hạn vị chống gió MQ", unit: "cái", qty: 0 }
+      - { code: "AMH51.011", name: "Bản lề cối", unit: "bộ", qty: 0 }
+      - { code: "AAS10.00.01", name: "Đệm chống xệ", unit: "cái", qty: 0 }
+      - { code: "ASP20.00.021", name: "Đệm chống xệ", unit: "cái", qty: 0 }
+      - { code: "SS12.8C38", name: "Thanh chống gió rút 8\"", unit: "cặp", qty: 0 }
+      - { code: "SS12.10C38", name: "Thanh chống gió rút 10\"", unit: "cặp", qty: 0 }
+      - { code: "SS12.12C38", name: "Thanh chống gió rút 12\"", unit: "cặp", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "Tay nắm Trục Vuông"
+        items:
+          - { code: "FH05.2216.14C38", note: "Mặc định" }
+          - { code: "SS12.10C38", note: "Mặc định" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: cua-so-mo-quay-1-canh-bwd75
+    name: "Cửa sổ mở quay 1 Cánh - BWD75"
+    active: false
+    items:
+      - { code: "PH903.00.012", name: "Tay nắm trục vuông", unit: "bộ", qty: 0 }
+      - { code: "B.LD.M05EA75B", name: "Vít tay nắm cửa sổ bằng inox", unit: "con", qty: 0 }
+      - { code: "AH207.00.012H5", name: "Tay nắm lưỡi gà", unit: "bộ", qty: 0 }
+      - { code: "AHF35.60C", name: "Lưỡi gà 75", unit: "chiếc", qty: 0 }
+      - { code: "TTC31.35.069X", name: "T chuyển động", unit: "chiếc", qty: 0 }
+      - { code: "SP07.12.65C021X", name: "Trục vuông", unit: "cái", qty: 0 }
+      - { code: "AGC31.35.1T011", name: "Hộp chuyển động", unit: "bộ", qty: 0 }
+      - { code: "CGC20.00.012", name: "Hộp chuyển động tay nắm", unit: "bộ", qty: 0 }
+      - { code: "ALR28.06.021H4", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ASB20.20.021H4", name: "Chốt rãnh C", unit: "cái", qty: 0 }
+      - { code: "ASLP20.00.021", name: "Vấu chốt cánh phụ", unit: "cái", qty: 0 }
+      - { code: "FH05.2216.14C38", name: "Bản lề ma sát (chịu tải 50Kg)", unit: "cặp", qty: 0 }
+      - { code: "FH06.2316.12C38L", name: "Bản lề ma sát Trái (chịu tải 80Kg)", unit: "cặp", qty: 0 }
+      - { code: "FH06.2316.12C38R", name: "Bản lề ma sát Phải (chịu tải 80Kg)", unit: "cặp", qty: 0 }
+      - { code: "TR14.13.16.12C38", name: "Thanh hạn vị chống gió MQ", unit: "cái", qty: 0 }
+      - { code: "AMH51.011", name: "Bản lề cối", unit: "bộ", qty: 0 }
+      - { code: "AAS10.00.01", name: "Đệm chống xệ", unit: "cái", qty: 0 }
+      - { code: "ASP20.00.021", name: "Đệm chống xệ", unit: "cái", qty: 0 }
+      - { code: "SS12.8C38", name: "Thanh chống gió rút 8\"", unit: "cặp", qty: 0 }
+      - { code: "SS12.10C38", name: "Thanh chống gió rút 10\"", unit: "cặp", qty: 0 }
+      - { code: "SS12.12C38", name: "Thanh chống gió rút 12\"", unit: "cặp", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "Tay nắm Trục Vuông"
+        items:
+          - { code: "FH05.2216.14C38", note: "Mặc định" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: cua-so-mo-quay-ngoai-2-canh-bwd75
+    name: "Cửa sổ mở quay ngoài 2 cánh - BWD75"
+    active: false
+    items:
+      - { code: "PH903.00.012", name: "Tay nắm trục vuông", unit: "bộ", qty: 0 }
+      - { code: "B.LD.M05EA75B", name: "Vít tay nắm cửa sổ bằng inox", unit: "con", qty: 0 }
+      - { code: "AH207.00.012H5", name: "Tay nắm lưỡi gà", unit: "bộ", qty: 0 }
+      - { code: "AHF35.60C", name: "Lưỡi gà 75", unit: "chiếc", qty: 0 }
+      - { code: "TTC31.35.069X", name: "T chuyển động", unit: "chiếc", qty: 0 }
+      - { code: "SP07.12.65C021X", name: "Trục vuông", unit: "cái", qty: 0 }
+      - { code: "AGC31.35.1T011", name: "Hộp chuyển động", unit: "bộ", qty: 0 }
+      - { code: "CGC20.00.012", name: "Hộp chuyển động tay nắm", unit: "bộ", qty: 0 }
+      - { code: "ALR28.06.021H4", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ASB20.20.021H4", name: "Chốt rãnh C", unit: "cái", qty: 0 }
+      - { code: "ASLP20.00.021", name: "Vấu chốt cánh phụ", unit: "cái", qty: 0 }
+      - { code: "FH05.2216.14C38", name: "Bản lề ma sát (chịu tải 50Kg)", unit: "cặp", qty: 0 }
+      - { code: "FH06.2316.12C38L", name: "Bản lề ma sát Trái (chịu tải 80Kg)", unit: "cặp", qty: 0 }
+      - { code: "FH06.2316.12C38R", name: "Bản lề ma sát Phải (chịu tải 80Kg)", unit: "cặp", qty: 0 }
+      - { code: "TR14.13.16.12C38", name: "Thanh hạn vị chống gió MQ", unit: "cái", qty: 0 }
+      - { code: "AMH51.011", name: "Bản lề cối", unit: "bộ", qty: 0 }
+      - { code: "AAS10.00.01", name: "Đệm chống xệ", unit: "cái", qty: 0 }
+      - { code: "ASP20.00.021", name: "Đệm chống xệ", unit: "cái", qty: 0 }
+      - { code: "SS12.8C38", name: "Thanh chống gió rút 8\"", unit: "cặp", qty: 0 }
+      - { code: "SS12.10C38", name: "Thanh chống gió rút 10\"", unit: "cặp", qty: 0 }
+      - { code: "SS12.12C38", name: "Thanh chống gió rút 12\"", unit: "cặp", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "Tay nắm Trục Vuông"
+        items:
+          - { code: "FH05.2216.14C38", note: "Mặc định" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: cua-di-1-canh-bwd75
+    name: "Cửa đi 1 cánh - BWD75"
+    active: false
+    items:
+      - { code: "SDLH50.33.20C", name: "Thân khóa đa điểm", unit: "cái", qty: 0 }
+      - { code: "SDL51.32.22C38", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "HSD605.012012H5", name: "Tay nắm cửa đi mở quay", unit: "bộ", qty: 0 }
+      - { code: "ALPD50.07.38", name: "Miệng khóa cửa đi", unit: "cái", qty: 0 }
+      - { code: "C99.6530C4T029", name: "Lõi khóa 1 đầu chìa mở ngoài", unit: "bộ", qty: 0 }
+      - { code: "C99.3070C4T029", name: "Lõi khóa 1 đầu chìa mở trong", unit: "bộ", qty: 0 }
+      - { code: "C98.3065C029", name: "Lõi khóa 2 đầu chìa", unit: "bộ", qty: 0 }
+      - { code: "ALR28.06.021H4", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ASB20.10.021", name: "Chốt rãnh C", unit: "cái", qty: 0 }
+      - { code: "ASLP20.00.021", name: "Vấu chốt cánh phụ", unit: "cái", qty: 0 }
+      - { code: "ASLP20.04.38", name: "Hố chốt cánh phụ", unit: "chiếc", qty: 0 }
+      - { code: "CGC20.00.012", name: "Hộp chuyển động tay nắm", unit: "bộ", qty: 0 }
+      - { code: "ABH51.00.011", name: "Bản lề cửa đi", unit: "bộ", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 0 }
+      - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Chìa 1 bên"
+        items:
+          - { code: "HSD605.012012H5", note: "BL Phải" }
+          - { code: "ALPD50.07.38", note: "Mở ngoài" }
+          - { code: "OPCHAN", note: "Mặc định dùng ốp chân to" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "KEVV", note: "Ke bắt đố" }
+          - { code: "VTB40", note: "Vít bắt đố rút" }
+      - label: "Chìa 2 bên"
+        items:
+          - { code: "HSD605.012012H5", note: "BL Phải" }
+  - code: cua-di-2-canh-bwd75
+    name: "Cửa đi 2 cánh - BWD75"
+    active: false
+    items:
+      - { code: "SDLH50.33.20C", name: "Thân khóa đa điểm", unit: "cái", qty: 0 }
+      - { code: "SDL51.32.22C38", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "HSD605.012012H5", name: "Tay nắm cửa đi mở quay", unit: "bộ", qty: 0 }
+      - { code: "ALPD50.07.38", name: "Miệng khóa cửa đi", unit: "cái", qty: 0 }
+      - { code: "C99.6530C4T029", name: "Lõi khóa 1 đầu chìa mở ngoài", unit: "bộ", qty: 0 }
+      - { code: "C99.3070C4T029", name: "Lõi khóa 1 đầu chìa mở trong", unit: "bộ", qty: 0 }
+      - { code: "C98.3065C029", name: "Lõi khóa 2 đầu chìa", unit: "bộ", qty: 0 }
+      - { code: "ALR28.06.021H4", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ASB20.10.021", name: "Chốt rãnh C", unit: "cái", qty: 0 }
+      - { code: "ASLP20.00.021", name: "Vấu chốt cánh phụ", unit: "cái", qty: 0 }
+      - { code: "ASLP20.04.38", name: "Hố chốt cánh phụ", unit: "chiếc", qty: 0 }
+      - { code: "CGC20.00.012", name: "Hộp chuyển động tay nắm", unit: "bộ", qty: 0 }
+      - { code: "ABH51.00.011", name: "Bản lề cửa đi", unit: "bộ", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "Vtb40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Chìa 1 bên"
+        items:
+          - { code: "HSD605.012012H5", note: "Mở trong" }
+          - { code: "OPCHAN", note: "Mặc định dùng ốp chân to" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "Vtb40", note: "Vít bắt đố rút" }
+  - code: cua-di-4-canh-bwd75
+    name: "Cửa đi 4 cánh - BWD75"
+    active: false
+    items:
+      - { code: "SDLH50.33.20C", name: "Thân khóa đa điểm", unit: "cái", qty: 0 }
+      - { code: "SDL51.32.22C38", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "HSD605.012012H5", name: "Tay nắm cửa đi mở quay", unit: "bộ", qty: 0 }
+      - { code: "ALPD50.07.38", name: "Miệng khóa cửa đi", unit: "cái", qty: 0 }
+      - { code: "C99.6530C4T029", name: "Lõi khóa 1 đầu chìa mở ngoài", unit: "bộ", qty: 0 }
+      - { code: "C99.3070C4T029", name: "Lõi khóa 1 đầu chìa mở trong", unit: "bộ", qty: 0 }
+      - { code: "C98.3065C029", name: "Lõi khóa 2 đầu chìa", unit: "bộ", qty: 0 }
+      - { code: "ALR28.06.021H4", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ASB20.10.021", name: "Chốt rãnh C", unit: "cái", qty: 0 }
+      - { code: "ASLP20.00.021", name: "Vấu chốt cánh phụ", unit: "cái", qty: 0 }
+      - { code: "ASLP20.04.38", name: "Hố chốt cánh phụ", unit: "chiếc", qty: 0 }
+      - { code: "CGC20.00.012", name: "Hộp chuyển động tay nắm", unit: "bộ", qty: 0 }
+      - { code: "ABH51.00.011", name: "Bản lề cửa đi", unit: "bộ", qty: 0 }
+      - { code: "ABH53.00.011", name: "Bản lề cửa đi 56", unit: "bộ", qty: 0 }
+      - { code: "KVC-CBWD75", name: "Cánh cửa đi + cửa sổ hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD75", name: "Khung bao cửa đi + cửa sổ hệ BWD 75", unit: "cái", qty: 0 }
+      - { code: "KVC-KĐCBWD75", name: "Khung đảo chiều hệ BWD75", unit: "cái", qty: 0 }
+      - { code: "GE761005", name: "T đầu bịt kín nối L", unit: "cái", qty: 0 }
+      - { code: "GE761006", name: "T đầu bịt kín nối R", unit: "cái", qty: 0 }
+      - { code: "GE761007", name: "Đầu bịt ngưỡng cửa đi kiểu L (ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761008", name: "Đầu bịt ngưỡng cửa đi kiểu R", unit: "cái", qty: 0 }
+      - { code: "GE761009", name: "Bịt đố bổ trợ kiểu L( ốp chân)", unit: "cái", qty: 0 }
+      - { code: "GE761010", name: "Bịt đố bổ trợ kiểu L", unit: "cái", qty: 0 }
+      - { code: "GE761011", name: "Đầu bịt đố mặt ngoài L", unit: "cái", qty: 0 }
+      - { code: "GE761012", name: "Đầu bịt đố mặt ngoài R", unit: "cái", qty: 0 }
+      - { code: "GE761013", name: "Đầu bịt đố mặt trong L", unit: "cái", qty: 0 }
+      - { code: "GE761014", name: "Đầu bịt đố mặt trong R", unit: "cái", qty: 0 }
+      - { code: "OPCHAN", name: "Ốp chân không ngưỡng (Ốp chân to)", unit: "cặp", qty: 0 }
+      - { code: "GE761001", name: "Đầu nối ngưỡng cửa L", unit: "cái", qty: 0 }
+      - { code: "GE761002", name: "Đầu nối ngưỡng cửa R", unit: "cái", qty: 0 }
+      - { code: "HP01.1", name: "Gioăng bịt kín cánh khung", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP05.1", name: "Gioăng trung gian (Khung đảo chiều)", unit: "md", qty: 0 }
+      - { code: "HP18", name: "Gioăng góc trung gian (Khung đảo chiều)", unit: "cái", qty: 0 }
+      - { code: "HP04.1", name: "Gioăng trung gian", unit: "md", qty: 0 }
+      - { code: "HP07", name: "Gioăng góc trung gian", unit: "cái", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "GE768101.22", name: "Ke tăng cứng khung 75", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.15", name: "Ke tăng cứng đảo chiều 75 + khung 56 + cánh 56 nhỏ", unit: "cái", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "G767100.SO", name: "Nắp thoát nước", unit: "cái", qty: 0 }
+      - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 0 }
+      - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Chìa 1 bên"
+        items:
+          - { code: "HSD605.012012H5", note: "Mở trong" }
+          - { code: "ABH51.00.011", note: "Khung - Cánh" }
+          - { code: "ABH53.00.011", note: "Cánh - Cánh" }
+          - { code: "OPCHAN", note: "Mặc định dùng ốp chân to" }
+          - { code: "HP05.1", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP18", note: "Dùng khi có khung đảo chiều" }
+          - { code: "HP04.1", note: "Mặc định" }
+          - { code: "HP07", note: "Mặc định" }
+          - { code: "GE768101.15", note: "Dùng khi có khung đảo chiều" }
+          - { code: "KEVV", note: "Ke bắt đố" }
+          - { code: "VTB40", note: "Vít bắt đố không ke" }

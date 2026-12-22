@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 import vn.bossgroup.boctach.common.domain.TenantEntity;
 
+import java.time.Instant;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -34,6 +35,15 @@ public class UserAccount extends TenantEntity {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    @Column(nullable = false)
+    private boolean pendingApproval = false;
+
+    @Column(nullable = false)
+    private int loginCount = 0;
+
+    @Column
+    private Instant lastLoginAt;
 
     @Column(nullable = false)
     private boolean mustChangePassword = false;

@@ -1,0 +1,42 @@
+# BOM chuẩn phụ kiện hệ bwd94 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: bwd94
+name: "BWD94"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-so-truot-bwd94
+    name: "CỬA SỔ TRƯỢT - BWD94"
+    active: false
+    items:
+      - { code: "MAL422.130.011", name: "Chốt âm MAL422.130.011", unit: "bộ", qty: 0 }
+      - { code: "AH207.00.012H5", name: "Tay nắm lưỡi gà", unit: "bộ", qty: 0 }
+      - { code: "AHF35.25C", name: "Lưỡi gà 94", unit: "chiếc", qty: 0 }
+      - { code: "TTC31.28.069X", name: "T chuyển động", unit: "chiếc", qty: 0 }
+      - { code: "SLP47.03.069", name: "Vấu khóa cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "LPE45.07.14C069", name: "Đầu khóa biên cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "RGP10.00.38X(S)", name: "Bánh xe dẫn hướng cửa sổ", unit: "cái", qty: 0 }
+      - { code: "R18.152507.07H5", name: "Bánh xe R18", unit: "cái", qty: 0 }
+      - { code: "KVC-KBBWD94", name: "Khung bao cửa sổ lùa BWD94", unit: "cái", qty: 0 }
+      - { code: "KVC-KBVBWD94", name: "Khung bao vách cửa sổ lùa BWD94", unit: "cái", qty: 0 }
+      - { code: "KVC-CBWD94", name: "Cánh cửa sổ lùa BWD94", unit: "cái", qty: 0 }
+      - { code: "GE768101.16", name: "Ke tăng cứng cánh 75 + khung 94", unit: "cái", qty: 0 }
+      - { code: "GE768.83", name: "Ke tăng cứng cánh 94", unit: "cái", qty: 0 }
+      - { code: "GE768101.12.6", name: "Ke tăng cứng khung cố định 94 - cánh 120", unit: "cái", qty: 0 }
+      - { code: "GE701471.X", name: "Gioăng kín khít xếp trượt (Cánh móc 94+120)", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "HP16.1", name: "Gioăng Chống đập cánh", unit: "md", qty: 0 }
+      - { code: "HP12.1", name: "Gioăng bịt khung+ chống đập khung", unit: "md", qty: 0 }
+      - { code: "G022803.X", name: "Ray inox", unit: "thanh", qty: 0 }
+      - { code: "G025002.X", name: "Nắp rãnh khoá", unit: "thanh", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "CST 2 cánh"
+        items:
+          - { code: "VID32", note: "Thêm vít bắt khung" }

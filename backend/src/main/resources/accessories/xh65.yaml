@@ -1,0 +1,27 @@
+# BOM chuẩn phụ kiện hệ xh65 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: xh65
+name: "XH65"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-di-thuy-luc-xh65
+    name: "Cửa đi Thuỷ Lực XH65"
+    active: false
+    items:
+      - { code: "Tay nắm XH65", name: "Tay nắm inox dài 1200mm", unit: "vòng", qty: 0 }
+      - { code: "PF21A", name: "Kẹp càng cua cửa thủy lực XH65", unit: "bộ", qty: 0 }
+      - { code: "PF107", name: "Khóa sàn cửa thủy lực XH65 (Thân khóa 55)", unit: "bộ", qty: 0 }
+      - { code: "FC 06M", name: "Bản lề sàn", unit: "bộ", qty: 0 }
+      - { code: "KVC-CCTL", name: "Cánh cửa thủy lực", unit: "cái", qty: 0 }
+      - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 0 }
+      - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Cửa 1 Cánh"
+        items:
+          - { code: "KEVV", note: "Ke bắt đố" }
+          - { code: "VTB40", note: "Vít bắt đố không ke" }

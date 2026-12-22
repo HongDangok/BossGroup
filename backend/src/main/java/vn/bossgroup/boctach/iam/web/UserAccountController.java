@@ -8,6 +8,8 @@ import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +19,7 @@ import vn.bossgroup.boctach.iam.service.UserAccountService;
 
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -53,5 +56,20 @@ public class UserAccountController {
     public UserAccountService.AccountView create(@Valid @RequestBody CreateAccountRequest request) {
         return userAccountService.create(new UserAccountService.CreateAccountRequest(
                 request.username(), request.displayName(), request.email(), request.password(), request.roleCodes()));
+    }
+
+    @PatchMapping("/{id}/approve")
+    public UserAccountService.AccountView approve(@PathVariable UUID id) {
+        return userAccountService.approve(id);
+    }
+
+    @PatchMapping("/{id}/lock")
+    public UserAccountService.AccountView lock(@PathVariable UUID id) {
+        return userAccountService.lock(id);
+    }
+
+    @PatchMapping("/{id}/unlock")
+    public UserAccountService.AccountView unlock(@PathVariable UUID id) {
+        return userAccountService.unlock(id);
     }
 }

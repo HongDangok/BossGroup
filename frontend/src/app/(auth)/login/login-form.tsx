@@ -7,13 +7,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
 import {
+  ArrowLeft,
   ArrowRight,
   Eye,
   EyeOff,
   Loader2,
   LockKeyhole,
+  Mail,
   ShieldCheck,
   UserRound,
+  UserPlus,
 } from "lucide-react";
 import { authApi } from "@/features/auth/api";
 import { ApiError } from "@/lib/api/problem";
@@ -30,7 +33,26 @@ const loginSchema = z.object({
   remember: z.boolean(),
 });
 
+const registerSchema = z
+  .object({
+    username: z
+      .string()
+      .trim()
+      .min(3, "Tên đăng nhập tối thiểu 3 ký tự")
+      .max(100)
+      .regex(/^[a-zA-Z0-9._-]+$/, "Chỉ dùng chữ, số, dấu chấm, gạch dưới"),
+    displayName: z.string().trim().min(1, "Vui lòng nhập họ tên").max(200),
+    email: z.string().trim().email("Email không hợp lệ").or(z.literal("")),
+    password: z.string().min(8, "Mật khẩu tối thiểu 8 ký tự").max(100),
+    confirmPassword: z.string().min(1, "Vui lòng nhập lại mật khẩu"),
+  })
+  .refine((values) => values.password === values.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Mật khẩu nhập lại không khớp",
+  });
+
 type LoginValues = z.infer<typeof loginSchema>;
+type RegisterValues = z.infer<typeof registerSchema>;
 
 const HIGHLIGHTS = [
   { value: "3 hệ chính", label: "Xingfa · BWD · TJ và hệ vát cạnh" },
@@ -40,8 +62,10 @@ const HIGHLIGHTS = [
 
 export function LoginForm({ expired, nextPath }: { expired?: boolean; nextPath?: string }) {
   const router = useRouter();
+  const [mode, setMode] = useState<"login" | "register">("login");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [registeredMessage, setRegisteredMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -52,7 +76,19 @@ export function LoginForm({ expired, nextPath }: { expired?: boolean; nextPath?:
     defaultValues: { username: "", password: "", remember: true },
   });
 
-  async function onSubmit(values: LoginValues) {
+  const registerForm = useForm<RegisterValues>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { username: "", displayName: "", email: "", password: "", confirmPassword: "" },
+  });
+
+  function switchMode(target: "login" | "register") {
+    setError(null);
+    setRegisteredMessage(null);
+    setShowPassword(false);
+    setMode(target);
+  }
+
+  async function onLogin(values: LoginValues) {
     setError(null);
     try {
       const result = await authApi.login(values);
@@ -71,6 +107,25 @@ export function LoginForm({ expired, nextPath }: { expired?: boolean; nextPath?:
             : caught.message
           : "Không thể đăng nhập. Vui lòng thử lại.";
       setError(message);
+    }
+  }
+
+  async function onRegister(values: RegisterValues) {
+    setError(null);
+    try {
+      const result = await authApi.register({
+        username: values.username,
+        displayName: values.displayName,
+        email: values.email || undefined,
+        password: values.password,
+      });
+      registerForm.reset();
+      setRegisteredMessage(result.message);
+      setMode("login");
+    } catch (caught) {
+      setError(
+        caught instanceof ApiError ? caught.message : "Không thể đăng ký. Vui lòng thử lại.",
+      );
     }
   }
 
@@ -146,96 +201,279 @@ export function LoginForm({ expired, nextPath }: { expired?: boolean; nextPath?:
             </div>
           </div>
 
-          <p className="eyebrow">BOSSGroup Portal</p>
-          <h2 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-brand-950">
-            Đăng nhập hệ thống
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-            Sử dụng tài khoản nội bộ hoặc tài khoản đại lý được BOSSGroup cấp.
-          </p>
+          {mode === "login" ? (
+            <>
+              <p className="eyebrow">BOSSGroup Portal</p>
+              <h2 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-brand-950">
+                Đăng nhập hệ thống
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Sử dụng tài khoản nội bộ hoặc tài khoản đại lý được BOSSGroup cấp.
+              </p>
 
-          {expired ? (
-            <Alert tone="warning" className="mt-6">
-              Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.
-            </Alert>
-          ) : null}
-
-          {error ? (
-            <Alert tone="danger" className="mt-6">
-              {error}
-            </Alert>
-          ) : null}
-
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-7 space-y-4" noValidate>
-            <div className="space-y-2">
-              <Label htmlFor="username">Tên đăng nhập</Label>
-              <div className="relative">
-                <UserRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="username"
-                  autoComplete="username"
-                  autoFocus
-                  placeholder="admin"
-                  className="h-11 pl-10"
-                  aria-invalid={Boolean(errors.username)}
-                  {...register("username")}
-                />
-              </div>
-              {errors.username ? (
-                <p className="text-xs text-red-600">{errors.username.message}</p>
+              {expired ? (
+                <Alert tone="warning" className="mt-6">
+                  Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.
+                </Alert>
               ) : null}
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Mật khẩu</Label>
-              <div className="relative">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  placeholder="••••••••"
-                  className="h-11 pl-10 pr-11"
-                  aria-invalid={Boolean(errors.password)}
-                  {...register("password")}
-                />
-                <button
+              {registeredMessage ? (
+                <Alert tone="success" className="mt-6">
+                  {registeredMessage}
+                </Alert>
+              ) : null}
+
+              {error ? (
+                <Alert tone="danger" className="mt-6">
+                  {error}
+                </Alert>
+              ) : null}
+
+              <form onSubmit={handleSubmit(onLogin)} className="mt-7 space-y-4" noValidate>
+                <div className="space-y-2">
+                  <Label htmlFor="username">Tên đăng nhập</Label>
+                  <div className="relative">
+                    <UserRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="username"
+                      autoComplete="username"
+                      autoFocus
+                      placeholder="admin"
+                      className="h-11 pl-10"
+                      aria-invalid={Boolean(errors.username)}
+                      {...register("username")}
+                    />
+                  </div>
+                  {errors.username ? (
+                    <p className="text-xs text-red-600">{errors.username.message}</p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="password">Mật khẩu</Label>
+                  <div className="relative">
+                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="current-password"
+                      placeholder="••••••••"
+                      className="h-11 pl-10 pr-11"
+                      aria-invalid={Boolean(errors.password)}
+                      {...register("password")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      className="focus-ring absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    >
+                      {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                  {errors.password ? (
+                    <p className="text-xs text-red-600">{errors.password.message}</p>
+                  ) : null}
+                </div>
+
+                <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
+                  <input
+                    type="checkbox"
+                    className="size-4 rounded border-border accent-brand-700"
+                    {...register("remember")}
+                  />
+                  Ghi nhớ đăng nhập trên thiết bị này
+                </label>
+
+                <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Đang đăng nhập…
+                    </>
+                  ) : (
+                    <>
+                      Đăng nhập
+                      <ArrowRight className="size-4" />
+                    </>
+                  )}
+                </Button>
+              </form>
+
+              <div className="mt-5 border-t border-border/70 pt-5 text-center">
+                <p className="text-[13px] text-muted-foreground">Chưa có tài khoản?</p>
+                <Button
                   type="button"
-                  onClick={() => setShowPassword((value) => !value)}
-                  className="focus-ring absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  variant="outline"
+                  className="mt-2 w-full"
+                  onClick={() => switchMode("register")}
                 >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
+                  <UserPlus className="size-4" />
+                  Đăng ký tài khoản
+                </Button>
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Tài khoản tự đăng ký sẽ nhận vai trò Kinh doanh và cần quản trị viên phê duyệt
+                  trước khi sử dụng.
+                </p>
               </div>
-              {errors.password ? (
-                <p className="text-xs text-red-600">{errors.password.message}</p>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">BOSSGroup Portal</p>
+              <h2 className="mt-2 text-[28px] font-semibold leading-tight tracking-tight text-brand-950">
+                Đăng ký tài khoản
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Tài khoản đăng ký mới nhận vai trò <strong>Kinh doanh</strong> và sẽ hoạt động sau
+                khi quản trị viên phê duyệt.
+              </p>
+
+              {error ? (
+                <Alert tone="danger" className="mt-6">
+                  {error}
+                </Alert>
               ) : null}
-            </div>
 
-            <label className="flex items-center gap-2 text-[13px] text-muted-foreground">
-              <input
-                type="checkbox"
-                className="size-4 rounded border-border accent-brand-700"
-                {...register("remember")}
-              />
-              Ghi nhớ đăng nhập trên thiết bị này
-            </label>
+              <form
+                onSubmit={registerForm.handleSubmit(onRegister)}
+                className="mt-7 space-y-4"
+                noValidate
+              >
+                <div className="space-y-2">
+                  <Label htmlFor="reg-username">Tên đăng nhập</Label>
+                  <div className="relative">
+                    <UserRound className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="reg-username"
+                      autoComplete="username"
+                      placeholder="nguyenvana"
+                      className="h-11 pl-10"
+                      aria-invalid={Boolean(registerForm.formState.errors.username)}
+                      {...registerForm.register("username")}
+                    />
+                  </div>
+                  {registerForm.formState.errors.username ? (
+                    <p className="text-xs text-red-600">
+                      {registerForm.formState.errors.username.message}
+                    </p>
+                  ) : null}
+                </div>
 
-            <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Đang đăng nhập…
-                </>
-              ) : (
-                <>
-                  Đăng nhập
-                  <ArrowRight className="size-4" />
-                </>
-              )}
-            </Button>
-          </form>
+                <div className="space-y-2">
+                  <Label htmlFor="reg-displayName">Họ và tên</Label>
+                  <Input
+                    id="reg-displayName"
+                    autoComplete="name"
+                    placeholder="Nguyễn Văn A"
+                    aria-invalid={Boolean(registerForm.formState.errors.displayName)}
+                    {...registerForm.register("displayName")}
+                  />
+                  {registerForm.formState.errors.displayName ? (
+                    <p className="text-xs text-red-600">
+                      {registerForm.formState.errors.displayName.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-email">Email (không bắt buộc)</Label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="reg-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@congty.vn"
+                      className="h-11 pl-10"
+                      aria-invalid={Boolean(registerForm.formState.errors.email)}
+                      {...registerForm.register("email")}
+                    />
+                  </div>
+                  {registerForm.formState.errors.email ? (
+                    <p className="text-xs text-red-600">
+                      {registerForm.formState.errors.email.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-password">Mật khẩu</Label>
+                  <div className="relative">
+                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="reg-password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      placeholder="Tối thiểu 8 ký tự"
+                      className="h-11 pl-10 pr-11"
+                      aria-invalid={Boolean(registerForm.formState.errors.password)}
+                      {...registerForm.register("password")}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      className="focus-ring absolute right-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                      aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                    >
+                      {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                    </button>
+                  </div>
+                  {registerForm.formState.errors.password ? (
+                    <p className="text-xs text-red-600">
+                      {registerForm.formState.errors.password.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reg-confirmPassword">Nhập lại mật khẩu</Label>
+                  <div className="relative">
+                    <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="reg-confirmPassword"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete="new-password"
+                      placeholder="••••••••"
+                      className="h-11 pl-10"
+                      aria-invalid={Boolean(registerForm.formState.errors.confirmPassword)}
+                      {...registerForm.register("confirmPassword")}
+                    />
+                  </div>
+                  {registerForm.formState.errors.confirmPassword ? (
+                    <p className="text-xs text-red-600">
+                      {registerForm.formState.errors.confirmPassword.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <Button type="submit" size="lg" className="w-full" disabled={registerForm.formState.isSubmitting}>
+                  {registerForm.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Đang đăng ký…
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="size-4" />
+                      Gửi đăng ký
+                    </>
+                  )}
+                </Button>
+              </form>
+
+              <div className="mt-5 border-t border-border/70 pt-5 text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="w-full"
+                  onClick={() => switchMode("login")}
+                >
+                  <ArrowLeft className="size-4" />
+                  Đã có tài khoản? Quay lại đăng nhập
+                </Button>
+              </div>
+            </>
+          )}
 
           <div className="mt-6 flex gap-2 rounded-xl border border-border/80 bg-muted/40 px-3.5 py-3 text-[11px] leading-relaxed text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-600" />

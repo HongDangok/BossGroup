@@ -1,0 +1,251 @@
+# BOM chuẩn phụ kiện hệ x55 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: x55
+name: "X55"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-so-mo-hat-x55
+    name: "Cửa sổ mở hất - X55"
+    active: true
+    legend:
+      - { col: "G", label: "A12\"", mm: 300 }
+      - { col: "H", label: "A14\"", mm: 350 }
+      - { col: "I", label: "A12\"", mm: 400 }
+      - { col: "J", label: "A14\"", mm: 550 }
+    items:
+      - { code: "LZDC01-400", name: "Thanh chốt mở quay 400", unit: "thanh", qty: 1 }
+      - { code: "LZDC01-600", name: "Thanh chốt mở quay 600", unit: "thanh", qty: 0 }
+      - { code: "LZDC01-800", name: "Thanh chốt mở quay 800", unit: "thanh", qty: 0 }
+      - { code: "CZS70-L", name: "Tay cài có móc trái", unit: "bộ", qty: 0 }
+      - { code: "CZS70-R", name: "Tay cài có móc phải", unit: "bộ", qty: 0 }
+      - { code: "ZCD55", name: "Đầu nối thanh đa điểm", unit: "cái", qty: 0 }
+      - { code: "CZS319", name: "Tay nắm cửa sổ mở quay/hất", unit: "bộ", qty: 1 }
+      - { code: "fj600A-12\"", name: "Bản lề cửa mở hất 305 ( 12\" )", unit: "cái", qty: 2 }
+      - { code: "FJ600A-14\"", name: "Bản lề cửa mở hất 356 ( 14\" )", unit: "cái", qty: 0 }
+      - { code: "SC320-10\"-R", name: "Thanh chống gió 250 ( 10\" ) Phải", unit: "cái", qty: 0 }
+      - { code: "SC320-10\"-L", name: "Thanh chống gió 250 ( 10\" ) Trái", unit: "cái", qty: 0 }
+      - { code: "SC320-12\"-R", name: "Thanh chống gió 305 ( 12\" ) Phải", unit: "cái", qty: 1 }
+      - { code: "SC320-12\"-L", name: "Thanh chống gió 305 ( 12\" ) Trái", unit: "cái", qty: 1 }
+      - { code: "SC320-14\"", name: "Thanh chống gió 356 ( 14\" )", unit: "cái", qty: 0 }
+      - { code: "N40", name: "Đầu nối chốt đa điểm cửa sổ", unit: "cái", qty: 0 }
+      - { code: "SK32", name: "Vấu cửa 1 cánh", unit: "cái", qty: 2 }
+      - { code: "B08A", name: "", unit: "cái", qty: 0 }
+      - { code: "T01A", name: "Vấu cài mặt dựng", unit: "cái", qty: 0 }
+      - { code: "1630FJS-16", name: "Chống sệ", unit: "cái", qty: 4 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 16 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 8 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 8 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "A12\""
+        items:
+          - { code: "LZDC01-400", qty: 1 }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: pk-cua-so-mot-canh-x55
+    name: "PK cửa sổ một cánh - X55"
+    active: true
+    legend:
+      - { col: "G", label: "A12\"", mm: 300 }
+      - { col: "H", label: "A14\"", mm: 350 }
+      - { col: "I", label: "A16\"", mm: 400 }
+      - { col: "J", label: "A22\"", mm: 450 }
+    items:
+      - { code: "LZDC01-400", name: "Thanh chốt mở quay 400", unit: "thanh", qty: 1 }
+      - { code: "LZDC01-800", name: "Thanh chốt mở quay 800", unit: "thanh", qty: 0 }
+      - { code: "LZDC01-1000", name: "Thanh chốt mở quay 1000", unit: "thanh", qty: 0 }
+      - { code: "LZDC01-1200", name: "Thanh chốt mở quay 1200", unit: "thanh", qty: 0 }
+      - { code: "CZS70-L", name: "Tay cài có móc trái", unit: "bộ", qty: 0 }
+      - { code: "CZS70-R", name: "Tay cài có móc phải", unit: "bộ", qty: 0 }
+      - { code: "ZCD55", name: "Đầu nối thanh đa điểm", unit: "cái", qty: 0 }
+      - { code: "CZS319", name: "Tay nắm cửa sổ mở quay/hất", unit: "bộ", qty: 1 }
+      - { code: "SK32", name: "Vấu cửa 1 cánh", unit: "cái", qty: 2 }
+      - { code: "N40", name: "Đầu nối chốt đa điểm cửa sổ", unit: "cái", qty: 0 }
+      - { code: "B08A", name: "", unit: "cái", qty: 0 }
+      - { code: "T01A", name: "Vấu cài mặt dựng", unit: "cái", qty: 0 }
+      - { code: "LHD25", name: "Bản lề 2D cửa sổ", unit: "chiếc", qty: 0 }
+      - { code: "HC400A-12\"", name: "Bản lề ma sát 305 ( 12\" )", unit: "cái", qty: 2 }
+      - { code: "HC400A-14\"", name: "Bản lề ma sát 356 ( 14\" )", unit: "cái", qty: 0 }
+      - { code: "HC400A-16\"", name: "Bản lề ma sát 406 ( 16\" )", unit: "cái", qty: 0 }
+      - { code: "HC450A-22\"", name: "Bản lề ma sát 559 ( 22\" )", unit: "cái", qty: 0 }
+      - { code: "1630FJS-16", name: "Chống sệ", unit: "cái", qty: 2 }
+      - { code: "FC200-12\"", name: "Chống gió", unit: "cái", qty: 0 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 8 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 8 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 10 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "A12\""
+        items:
+          - { code: "LZDC01-400", qty: 1 }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: cua-so-mo-quay-ngoai-2-canh-x55
+    name: "Cửa sổ mở quay ngoài 2 cánh - X55"
+    active: true
+    items:
+      - { code: "LZDC01-400", name: "Thanh chốt mở quay 400", unit: "thanh", qty: 1 }
+      - { code: "LZDC01-600", name: "Thanh chốt mở quay 600", unit: "thanh", qty: 0 }
+      - { code: "LZDC01-800", name: "Thanh chốt mở quay 800", unit: "thanh", qty: 0 }
+      - { code: "LZDC01-1000", name: "Thanh chốt mở quay 1000", unit: "thanh", qty: 0 }
+      - { code: "LZDC01-1200", name: "Thanh chốt mở quay 1200", unit: "thanh", qty: 0 }
+      - { code: "CZS70-L", name: "Tay cài có móc trái", unit: "bộ", qty: 0 }
+      - { code: "CZS70-R", name: "Tay cài có móc phải", unit: "bộ", qty: 0 }
+      - { code: "ZCD55", name: "Đầu nối thanh đa điểm", unit: "cái", qty: 0 }
+      - { code: "CZS319", name: "Tay nắm cửa sổ mở quay/hất", unit: "bộ", qty: 1 }
+      - { code: "N40", name: "Đầu nối chốt đa điểm cửa sổ", unit: "cái", qty: 0 }
+      - { code: "ZA1-6A", name: "Vấu cửa hai cánh", unit: "cái", qty: 2 }
+      - { code: "HC400A-12\"", name: "Bản lề ma sát 305 ( 12\" )", unit: "cái", qty: 4 }
+      - { code: "HC400A-14\"", name: "Bản lề ma sát 356 ( 14\" )", unit: "cái", qty: 0 }
+      - { code: "HC400A-16\"", name: "Bản lề ma sát 406 ( 16\" )", unit: "cái", qty: 0 }
+      - { code: "HC400A-18\"", name: "Bản lề ma sát 457 ( 18\" )", unit: "cái", qty: 0 }
+      - { code: "LHD25", name: "Bản lề 2D cửa sổ", unit: "chiếc", qty: 0 }
+      - { code: "SK75", name: "Ép cánh", unit: "bộ", qty: 0 }
+      - { code: "1630FJS-16", name: "Chống sệ", unit: "cái", qty: 4 }
+      - { code: "BS", name: "Bịt đầu đố động cửa sổ", unit: "đôi", qty: 2 }
+      - { code: "CDG10B + MCX160A", name: "Chốt bật KinLong", unit: "chiếc", qty: 2 }
+      - { code: "MCX300A", name: "Chốt đố động 300", unit: "cái", qty: 0 }
+      - { code: "SCX220", name: "Chốt đố động ngắn 220", unit: "chiếc", qty: 0 }
+      - { code: "SCX500A", name: "Chốt đố động dài 500", unit: "chiếc", qty: 0 }
+      - { code: "SK30", name: "Đế chốt đố động", unit: "cái", qty: 2 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 16 }
+      - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 16 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 14 }
+      - { code: "VId32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 3 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "A12\""
+        items:
+          - { code: "LZDC01-400", qty: 1 }
+          - { code: "CDG10B + MCX160A", note: "Mặc định" }
+          - { code: "VTB40", note: "Bắt Đố không ke" }
+          - { code: "VID19", note: "Bắt Đố có ke" }
+  - code: cua-di-1-canh-x55
+    name: "Cửa đi 1 cánh - X55"
+    active: true
+    items:
+      - { code: "MSB28/I", name: "Thân khóa đa điểm", unit: "cái", qty: 1 }
+      - { code: "MSB28/II", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "AD3030", name: "Tay nắm cửa đi - AMG", unit: "cái", qty: 0 }
+      - { code: "MZS20", name: "Tay nắm cửa đi mở quay", unit: "đôi", qty: 1 }
+      - { code: "AMS26-9A", name: "Miệng khóa cửa một cánh", unit: "cái", qty: 1 }
+      - { code: "KIL3047/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở trong", unit: "cái", qty: 0 }
+      - { code: "KIL4730/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở ngoài", unit: "cái", qty: 1 }
+      - { code: "KIL4730", name: "Lõi khóa cửa đi 2 mặt chìa", unit: "cái", qty: 0 }
+      - { code: "KIL3636", name: "Lõi khóa cân tâm 3636", unit: "bộ", qty: 0 }
+      - { code: "AL4001/5", name: "Thân khóa + mồm + trục - AMG", unit: "bộ", qty: 0 }
+      - { code: "AL4003(60)", name: "Lõi khóa 1 đầu chìa + chìa - AMG", unit: "cái", qty: 0 }
+      - { code: "N39", name: "Biên khóa cửa đi 2 cánh", unit: "cái", qty: 2 }
+      - { code: "SK32", name: "Vấu cửa 1 cánh", unit: "cái", qty: 2 }
+      - { code: "LHD63-R", name: "Bản lề 3D-63 Phải", unit: "bộ", qty: 3 }
+      - { code: "LHD63-L", name: "Bản lề 3D-63 Trái", unit: "bộ", qty: 0 }
+      - { code: "BLL", name: "Bản lề lá", unit: "bộ", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 2 }
+      - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 2 }
+      - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 2 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 17 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 6 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Chìa 1 bên"
+        items:
+          - { code: "MSB28/I", qty: 1 }
+          - { code: "AD3030", note: "BL Phải" }
+          - { code: "MZS20", note: "Mở ngoài" }
+          - { code: "KEVV", note: "Ke bắt đố" }
+          - { code: "VTB40", note: "Vít bắt đố rút" }
+      - label: "Chìa 2 bên"
+        items:
+          - { code: "AD3030", note: "BL Phải" }
+  - code: cua-di-2-canh-x55
+    name: "Cửa đi 2 cánh - X55"
+    active: true
+    items:
+      - { code: "MSB28/I", name: "Thân khóa đa điểm", unit: "cái", qty: 1 }
+      - { code: "MSB28/II", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "MZS20", name: "Tay nắm cửa đi mở quay", unit: "đôi", qty: 1 }
+      - { code: "KMB180A", name: "Miệng khóa cửa hai cánh", unit: "cái", qty: 1 }
+      - { code: "KIL4730/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở ngoài", unit: "cái", qty: 0 }
+      - { code: "KIL3047/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở trong", unit: "cái", qty: 1 }
+      - { code: "KIL4730", name: "Lõi khóa cửa đi 2 mặt chìa", unit: "cái", qty: 0 }
+      - { code: "ZA1-6A", name: "Vấu cửa hai cánh", unit: "cái", qty: 2 }
+      - { code: "N39", name: "Biên khóa cửa đi 2 cánh", unit: "cái", qty: 2 }
+      - { code: "LHD63-R", name: "Bản lề 3D-63 Phải", unit: "bộ", qty: 3 }
+      - { code: "LHD63-L", name: "Bản lề 3D-63 Trái", unit: "bộ", qty: 3 }
+      - { code: "LHD93-R", name: "Bản lề 3D-93 Phải", unit: "bộ", qty: 0 }
+      - { code: "LHD93-L", name: "Bản lề 3D-93 Trái", unit: "bộ", qty: 0 }
+      - { code: "BD", name: "Bịt đầu đố động cửa đi", unit: "cái", qty: 1 }
+      - { code: "CDG10B + MCX160A", name: "Chốt bật KinLong", unit: "chiếc", qty: 2 }
+      - { code: "SCX220", name: "Chốt đố động ngắn 220", unit: "chiếc", qty: 0 }
+      - { code: "SCX500A", name: "Chốt đố động dài 500", unit: "chiếc", qty: 0 }
+      - { code: "MCX300A", name: "Chốt đố động 300", unit: "cái", qty: 0 }
+      - { code: "SK30", name: "Đế chốt đố động", unit: "cái", qty: 1 }
+      - { code: "CDG10B", name: "Đầu chốt chốt liền", unit: "bộ", qty: 0 }
+      - { code: "CZS560", name: "Tay nắm chốt liền", unit: "cái", qty: 0 }
+      - { code: "KIL3636/T", name: "Lõi khóa 36/36 1 đầu chìa", unit: "cái", qty: 0 }
+      - { code: "KIL3636", name: "Lõi khóa cân tâm 3636", unit: "bộ", qty: 0 }
+      - { code: "ASLP20.04.38", name: "Hố chốt cánh phụ", unit: "chiếc", qty: 1 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 2 }
+      - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 4 }
+      - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 4 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 34 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 3 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 4 }
+      - { code: "Vtb40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Chìa 1 bên"
+        items:
+          - { code: "MSB28/I", qty: 1 }
+          - { code: "MZS20", note: "Mở trong" }
+          - { code: "CDG10B + MCX160A", note: "Mặc định" }
+          - { code: "KEVV", note: "Ke bắt đố" }
+          - { code: "Vtb40", note: "Vít bắt đố rút" }
+  - code: cua-di-4-canh-x55
+    name: "Cửa đi 4 cánh - X55"
+    active: true
+    legend:
+      - { col: "G", label: "Chìa 1 bên", mm: 300 }
+      - { col: "H", label: "H", mm: 350 }
+    items:
+      - { code: "MSB28/I", name: "Thân khóa đa điểm", unit: "cái", qty: 1 }
+      - { code: "MSB28/II", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "MZS20", name: "Tay nắm cửa đi mở quay", unit: "đôi", qty: 1 }
+      - { code: "KMB180A", name: "Miệng khóa cửa hai cánh", unit: "cái", qty: 1 }
+      - { code: "KIL4730/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở ngoài", unit: "cái", qty: 0 }
+      - { code: "KIL3047/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở trong", unit: "cái", qty: 1 }
+      - { code: "KIL4730", name: "Lõi khóa cửa đi 2 mặt chìa", unit: "cái", qty: 0 }
+      - { code: "ZA1-6A", name: "Vấu cửa hai cánh", unit: "cái", qty: 2 }
+      - { code: "N39", name: "Biên khóa cửa đi 2 cánh", unit: "cái", qty: 2 }
+      - { code: "LHD63-R", name: "Bản lề 3D-63 Phải", unit: "bộ", qty: 4 }
+      - { code: "LHD63-L", name: "Bản lề 3D-63 Trái", unit: "bộ", qty: 4 }
+      - { code: "LHD93-R", name: "Bản lề 3D-93 Phải", unit: "bộ", qty: 4 }
+      - { code: "LHD93-L", name: "Bản lề 3D-93 Trái", unit: "bộ", qty: 4 }
+      - { code: "BD", name: "Bịt đầu đố động cửa đi", unit: "cái", qty: 3 }
+      - { code: "CDG10B + MCX160A", name: "Chốt bật KinLong", unit: "chiếc", qty: 6 }
+      - { code: "SCX220", name: "Chốt đố động ngắn 220", unit: "chiếc", qty: 0 }
+      - { code: "SCX500A", name: "Chốt đố động dài 500", unit: "chiếc", qty: 0 }
+      - { code: "MCX300A", name: "Chốt đố động 300", unit: "cái", qty: 0 }
+      - { code: "SK30", name: "Đế chốt đố động", unit: "cái", qty: 3 }
+      - { code: "CDG10B", name: "Đầu chốt chốt liền", unit: "bộ", qty: 0 }
+      - { code: "CZS560", name: "Tay nắm chốt liền", unit: "cái", qty: 0 }
+      - { code: "KIL3636/T", name: "Lõi khóa 36/36 1 đầu chìa", unit: "cái", qty: 0 }
+      - { code: "KIL3636", name: "Lõi khóa cân tâm 3636", unit: "bộ", qty: 0 }
+      - { code: "ASLP20.04.38", name: "Hố chốt cánh phụ", unit: "chiếc", qty: 3 }
+      - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 8 }
+      - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 8 }
+      - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 68 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 12 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 11 }
+      - { code: "VTB40", name: "Vít trắng đầu bằng - V - T - 4.0 cm", unit: "con", qty: 0 }
+    options:
+      - label: "Chìa 1 bên"
+        items:
+          - { code: "MSB28/I", qty: 1 }
+          - { code: "MZS20", note: "Mở trong" }
+          - { code: "CDG10B + MCX160A", note: "Mặc định" }
+          - { code: "KEVV", note: "Ke bắt đố" }
+          - { code: "VTB40", note: "Vít bắt đố không ke" }

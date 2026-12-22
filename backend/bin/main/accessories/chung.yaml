@@ -1,0 +1,25 @@
+# BOM chuẩn phụ kiện hệ chung — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: chung
+name: "CHUNG"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: vat-tu-can-them
+    name: "VẬT TƯ CẦN THÊM"
+    active: false
+    items:
+      - { code: "DKK", name: "Đệm kê kính - ĐKK - 5mm", unit: "chiếc", qty: 0 }
+      - { code: "EP2", name: "Gioăng chèn kính bên khung - G - EP02", unit: "md", qty: 0 }
+      - { code: "EP4", name: "Gioăng chèn kính bên sập - G - EP04", unit: "md", qty: 0 }
+      - { code: "P01", name: "Gioăng khung + cánh X55 - P01", unit: "md", qty: 0 }
+      - { code: "GO6", name: "Gioăng ống chân 6 (hệ MD) - GO - 6", unit: "md", qty: 0 }
+      - { code: "GO7", name: "Gioăng ống chân 7 (hệ MD+HĐ) - GO - 7", unit: "md", qty: 0 }
+      - { code: "SOUDAL", name: "Keo ép góc - SOUDAL", unit: "tuýp", qty: 0 }
+      - { code: "A500DEN", name: "Keo silicone A500 - APOLLO - Keo - A500 - đen", unit: "chai", qty: 0 }
+      - { code: "A500DUC", name: "Keo silicone A500 - APOLLO - Keo - A500 - trắng đục", unit: "chai", qty: 0 }
+      - { code: "A500TRONG", name: "Keo silicone A500 - APOLLO - Keo - A500 - trắng trong", unit: "chai", qty: 0 }
+      - { code: "PL7*7", name: "Phớt Lông 7*7 màu đen TJ 55 - 7*7 màu đen", unit: "md", qty: 0 }
+      - { code: "PL7*5", name: "Phớt lông dùng cửa lùa XF - 7*5 chân đen", unit: "md", qty: 0 }
+      - { code: "PL3*12", name: "Phớt lông dùng cửa lùaXF - 3*12 chân đỏ", unit: "md", qty: 0 }
+      - { code: "KTC", name: "Ke tăng cứng - KTC", unit: "cái", qty: 0 }

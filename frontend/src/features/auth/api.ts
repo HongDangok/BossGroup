@@ -4,6 +4,7 @@ import type {
   AccountView,
   CreateAccountInput,
   LoginInput,
+  RegisterInput,
   SessionUser,
 } from "./types";
 
@@ -20,19 +21,34 @@ export const authApi = {
   logout() {
     return bffFetch<{ status: string }>("/api/auth/logout", { method: "POST" });
   },
+  register(input: RegisterInput) {
+    return apiFetch<{ status: string; message: string }>("auth/register", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  },
 };
 
 export const accountApi = {
   list() {
-    return apiFetch<AccountView[]>("api/v1/users");
+    return apiFetch<AccountView[]>("users");
   },
   roles() {
-    return apiFetch<AccountRole[]>("api/v1/users/roles");
+    return apiFetch<AccountRole[]>("users/roles");
   },
   create(input: CreateAccountInput) {
-    return apiFetch<AccountView>("api/v1/users", {
+    return apiFetch<AccountView>("users", {
       method: "POST",
       body: JSON.stringify(input),
     });
+  },
+  approve(id: string) {
+    return apiFetch<AccountView>(`users/${id}/approve`, { method: "PATCH" });
+  },
+  lock(id: string) {
+    return apiFetch<AccountView>(`users/${id}/lock`, { method: "PATCH" });
+  },
+  unlock(id: string) {
+    return apiFetch<AccountView>(`users/${id}/unlock`, { method: "PATCH" });
   },
 };

@@ -7,6 +7,13 @@ import type { TakeoffLineView } from "@/features/takeoff/types";
 import { ElevationDrawing } from "@/features/takeoff/components/wizard/elevation-drawing";
 import { profileRoleLabel, categoryName } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
+import {
+  BAR_USABLE_MM,
+  CUT_LOSS_MM,
+  REMNANT_MIN_MM,
+  formatPieces,
+  optimizeBars,
+} from "@/features/takeoff/bar-estimate";
 
 export type ExportPreviewItem = {
   name: string;
@@ -155,6 +162,182 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
   });
   summarySheet.views = [{ state: "frozen", ySplit: 2 }];
 
+  // ===== BOM tổng + tối ưu cây nhôm gộp toàn đơn (tất cả kiểu mở) =====
+  const partMap = new Map<string, { profile: string; name: string; role: string; length: number; angle: string; qty: number }>();
+  const glassMap = new Map<string, { code: string; width: number; height: number; thickness: number | null; qty: number; areaM2: number }>();
+  const panelMap = new Map<string, { code: string; width: number; height: number; thickness: number | null; qty: number; areaM2: number }>();
+  const accessoryMap = new Map<string, { code: string; name: string; unit: string; qty: number }>();
+  for (const item of items) {
+    const result = item.preview.result;
+    for (const part of result.parts) {
+      const key = `${part.profile ?? ""}|${part.role}|${part.length}|${part.angle ?? ""}`;
+      const existing = partMap.get(key);
+      if (existing) existing.qty += part.qty * item.quantity;
+      else partMap.set(key, { profile: part.profile ?? "(không mã)", name: part.name ?? "", role: part.role, length: part.length, angle: part.angle ?? "", qty: part.qty * item.quantity });
+    }
+    for (const glass of result.glass) {
+      const key = `${glass.code}|${glass.width}|${glass.height}|${glass.thickness ?? ""}`;
+      const existing = glassMap.get(key);
+      if (existing) existing.qty += glass.qty * item.quantity;
+      else glassMap.set(key, { code: glass.code, width: glass.width, height: glass.height, thickness: glass.thickness ?? null, qty: glass.qty * item.quantity, areaM2: glass.areaM2 });
+    }
+    for (const panel of result.panels) {
+      const key = `${panel.code}|${panel.width}|${panel.height}|${panel.thickness ?? ""}`;
+      const existing = panelMap.get(key);
+      if (existing) existing.qty += panel.qty * item.quantity;
+      else panelMap.set(key, { code: panel.code, width: panel.width, height: panel.height, thickness: panel.thickness ?? null, qty: panel.qty * item.quantity, areaM2: panel.areaM2 });
+    }
+    for (const accessory of result.accessories) {
+      const key = `${accessory.code}|${accessory.unit}`;
+      const existing = accessoryMap.get(key);
+      if (existing) existing.qty += accessory.qty * item.quantity;
+      else accessoryMap.set(key, { code: accessory.code, name: accessory.name ?? "", unit: accessory.unit ?? "", qty: accessory.qty * item.quantity });
+    }
+  }
+
+  const addSumSection = (title: string, span: number) => {
+    const rowNo = summarySheet.rowCount + 1;
+    summarySheet.mergeCells(rowNo, 1, rowNo, span);
+    const cell = summarySheet.getCell(rowNo, 1);
+    cell.value = title;
+    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1E3A5F" } };
+  };
+  const addSumHeader = (labels: string[]) => {
+    summarySheet.addRow(labels).eachCell((cell) => {
+      cell.font = { bold: true };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEDF2F7" } };
+    });
+  };
+  const addSumTotal = (labels: (string | number | null)[]) => {
+    const row = summarySheet.addRow(labels);
+    row.font = { bold: true };
+    return row;
+  };
+
+  if (partMap.size > 0) {
+    summarySheet.addRow([]);
+    addSumSection("BOM TỔNG — THANH NHÔM (mọi kiểu mở)", 6);
+    addSumHeader(["Mã profile", "Tên thanh", "Vai trò", "Chiều dài (mm)", "SL tổng", "Góc cắt"]);
+    const parts = [...partMap.values()].sort(
+      (a, b) => a.profile.localeCompare(b.profile) || b.length - a.length,
+    );
+    for (const part of parts) {
+      summarySheet
+        .addRow([part.profile, part.name, profileRoleLabel(part.role), part.length, part.qty, part.angle])
+        .eachCell((cell, col) => {
+          if (col === 4) cell.numFmt = LENGTH_FMT;
+        });
+    }
+    const totalPartQty = parts.reduce((sum, part) => sum + part.qty, 0);
+    const totalPartMeters = parts.reduce((sum, part) => sum + (part.length * part.qty) / 1000, 0);
+    addSumTotal(["TỔNG CỘNG", `Chiều dài tổng: ${formatNumber(totalPartMeters, 2)} m`, "", "", totalPartQty, ""]);
+
+    const byCode = new Map<string, { lengthMm: number; qty: number }[]>();
+    for (const part of parts) {
+      const list = byCode.get(part.profile) ?? [];
+      list.push({ lengthMm: part.length, qty: part.qty });
+      byCode.set(part.profile, list);
+    }
+    const plans = [...byCode.entries()]
+      .map(([code, pieces]) => ({
+        code,
+        totalQty: pieces.reduce((sum, piece) => sum + piece.qty, 0),
+        plan: optimizeBars(pieces),
+      }))
+      .sort((a, b) => b.plan.cuts.length - a.plan.cuts.length || a.code.localeCompare(b.code));
+    const grandTotalBars = plans.reduce((sum, row) => sum + row.plan.cuts.length, 0);
+
+    summarySheet.addRow([]);
+    addSumSection(
+      `TỐI ƯU CÂY NHÔM 6000MM — TỔNG TOÀN ĐƠN: cần ${grandTotalBars} cây (thực dụng ${BAR_USABLE_MM}mm, bù hao cắt ${CUT_LOSS_MM}mm/lần, dư > ${REMNANT_MIN_MM}mm tái sử dụng)`,
+      3,
+    );
+    addSumHeader(["Mã profile", "Tổng thanh", "Số cây tối ưu"]);
+    for (const row of plans) summarySheet.addRow([row.code, row.totalQty, row.plan.cuts.length]);
+    addSumTotal(["TỔNG CỘNG", totalPartQty, grandTotalBars]);
+
+    summarySheet.addRow([]);
+    addSumSection("KẾ HOẠCH CẮT TỪNG CÂY — TỔNG TOÀN ĐƠN", 7);
+    addSumHeader(["Mã profile", "Cây", "Các đoạn cắt (mm)", "Số đoạn", "Bù hao (mm)", "Đã dùng (mm)", "Dư (mm)"]);
+    let cutUsedTotal = 0;
+    let cutRemnantTotal = 0;
+    let cutPieceCount = 0;
+    let cutAllowanceTotal = 0;
+    for (const row of plans) {
+      row.plan.cuts.forEach((cut, cutIndex) => {
+        cutUsedTotal += cut.used;
+        cutRemnantTotal += cut.remnant;
+        cutPieceCount += cut.pieces.length;
+        cutAllowanceTotal += cut.pieces.length * CUT_LOSS_MM;
+        summarySheet.addRow([
+          row.code,
+          `Cây ${cutIndex + 1}`,
+          formatPieces(cut.pieces),
+          cut.pieces.length,
+          cut.pieces.length * CUT_LOSS_MM,
+          cut.used,
+          cut.remnant,
+        ]);
+      });
+    }
+    addSumTotal(["TỔNG CỘNG", `${grandTotalBars} cây`, "", cutPieceCount, cutAllowanceTotal, cutUsedTotal, cutRemnantTotal]);
+  }
+
+  if (glassMap.size > 0) {
+    summarySheet.addRow([]);
+    addSumSection("BOM TỔNG — KÍNH (mọi kiểu mở)", 6);
+    addSumHeader(["Mã kính", "Rộng (mm)", "Cao (mm)", "SL", "Dày (mm)", "Diện tích (m²)"]);
+    const glasses = [...glassMap.values()].sort(
+      (a, b) => a.code.localeCompare(b.code) || b.width - a.width,
+    );
+    for (const glass of glasses) {
+      summarySheet
+        .addRow([glass.code, glass.width, glass.height, glass.qty, glass.thickness, glass.areaM2])
+        .eachCell((cell, col) => {
+          if (col === 6) cell.numFmt = "0.000";
+        });
+    }
+    const totalGlassQty = glasses.reduce((sum, glass) => sum + glass.qty, 0);
+    const totalGlassArea = glasses.reduce((sum, glass) => sum + glass.areaM2 * glass.qty, 0);
+    addSumTotal(["TỔNG CỘNG", "", "", totalGlassQty, "", totalGlassArea]).eachCell((cell, col) => {
+      if (col === 6) cell.numFmt = "0.000";
+    });
+  }
+
+  if (panelMap.size > 0) {
+    summarySheet.addRow([]);
+    addSumSection("BOM TỔNG — PANEL / LAM (mọi kiểu mở)", 6);
+    addSumHeader(["Mã panel", "Rộng (mm)", "Cao (mm)", "SL", "Dày (mm)", "Diện tích (m²)"]);
+    const panels = [...panelMap.values()].sort(
+      (a, b) => a.code.localeCompare(b.code) || b.width - a.width,
+    );
+    for (const panel of panels) {
+      summarySheet
+        .addRow([panel.code, panel.width, panel.height, panel.qty, panel.thickness, panel.areaM2])
+        .eachCell((cell, col) => {
+          if (col === 6) cell.numFmt = "0.000";
+        });
+    }
+    const totalPanelQty = panels.reduce((sum, panel) => sum + panel.qty, 0);
+    const totalPanelArea = panels.reduce((sum, panel) => sum + panel.areaM2 * panel.qty, 0);
+    addSumTotal(["TỔNG CỘNG", "", "", totalPanelQty, "", totalPanelArea]).eachCell((cell, col) => {
+      if (col === 6) cell.numFmt = "0.000";
+    });
+  }
+
+  if (accessoryMap.size > 0) {
+    summarySheet.addRow([]);
+    addSumSection("BOM TỔNG — PHỤ KIỆN (mọi kiểu mở)", 4);
+    addSumHeader(["Mã phụ kiện", "Tên", "Đơn vị", "SL tổng"]);
+    const accessories = [...accessoryMap.values()].sort((a, b) => a.code.localeCompare(b.code));
+    for (const accessory of accessories) {
+      summarySheet.addRow([accessory.code, accessory.name, accessory.unit, accessory.qty]);
+    }
+    const totalAccessoryQty = accessories.reduce((sum, accessory) => sum + accessory.qty, 0);
+    addSumTotal(["TỔNG CỘNG", "", "", totalAccessoryQty]);
+  }
+
   for (const [index, item] of items.entries()) {
     const sheet = workbook.addWorksheet(`${index + 1}. ${sanitizeSheetName(item.ruleCode)}`);
     sheet.columns = [{ width: 26 }, { width: 34 }, { width: 18 }, { width: 14 }, { width: 10 }, { width: 14 }];
@@ -215,6 +398,12 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
       });
       cursor += 1;
     };
+    const totalRow = (labels: (string | number | null)[]) => {
+      const row = sheet.addRow(labels);
+      row.font = { bold: true };
+      cursor += 1;
+      return row;
+    };
 
     const hasWarnings = item.preview.pricing.warnings.length > 0;
     sectionHeader("THÀNH TIỀN");
@@ -236,7 +425,11 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
     if (result.parts.length > 0) {
       sectionHeader("BOM — THANH NHÔM");
       tableHeader(["Mã profile", "Tên thanh", "Vai trò", "Chiều dài (mm)", "SL", "Góc cắt"]);
+      let partsQty = 0;
+      let partsMeters = 0;
       for (const part of result.parts) {
+        partsQty += part.qty * item.quantity;
+        partsMeters += (part.length * part.qty * item.quantity) / 1000;
         sheet.addRow([
           part.profile ?? "—",
           part.name ?? "—",
@@ -249,13 +442,74 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
         });
         cursor += 1;
       }
+      totalRow(["TỔNG CỘNG", `Chiều dài tổng: ${formatNumber(partsMeters, 2)} m`, "", "", partsQty, ""]);
+      cursor += 1;
+
+      const byCode = new Map<string, { lengthMm: number; qty: number }[]>();
+      for (const part of result.parts) {
+        const code = part.profile ?? "(không mã)";
+        const list = byCode.get(code) ?? [];
+        list.push({ lengthMm: part.length, qty: part.qty * item.quantity });
+        byCode.set(code, list);
+      }
+      const plans = [...byCode.entries()]
+        .map(([code, items]) => ({
+          code,
+          totalQty: items.reduce((sum, item2) => sum + item2.qty, 0),
+          plan: optimizeBars(items),
+        }))
+        .sort((a, b) => b.plan.cuts.length - a.plan.cuts.length || a.code.localeCompare(b.code));
+      sectionHeader(
+        `TỐI ƯU CÂY NHÔM 6000MM — thực dụng ${BAR_USABLE_MM}mm, bù hao cắt ${CUT_LOSS_MM}mm/lần cắt, dư > ${REMNANT_MIN_MM}mm tái sử dụng`,
+      );
+      tableHeader(["Mã profile", "Tổng thanh", "Số cây tối ưu"]);
+      let planPieces = 0;
+      let planBars = 0;
+      for (const row of plans) {
+        planPieces += row.totalQty;
+        planBars += row.plan.cuts.length;
+        sheet.addRow([row.code, row.totalQty, row.plan.cuts.length]);
+        cursor += 1;
+      }
+      totalRow(["TỔNG CỘNG", planPieces, planBars]);
+      cursor += 1;
+
+      sectionHeader("KẾ HOẠCH CẮT TỪNG CÂY");
+      tableHeader(["Mã profile", "Cây", "Các đoạn cắt (mm)", "Số đoạn", "Bù hao (mm)", "Đã dùng (mm)", "Dư (mm)"]);
+      let usedTotal = 0;
+      let remnantTotal = 0;
+      let pieceCountTotal = 0;
+      let allowanceTotal = 0;
+      for (const row of plans) {
+        row.plan.cuts.forEach((cut, cutIndex) => {
+          usedTotal += cut.used;
+          remnantTotal += cut.remnant;
+          pieceCountTotal += cut.pieces.length;
+          allowanceTotal += cut.pieces.length * CUT_LOSS_MM;
+          sheet.addRow([
+            row.code,
+            `Cây ${cutIndex + 1}`,
+            formatPieces(cut.pieces),
+            cut.pieces.length,
+            cut.pieces.length * CUT_LOSS_MM,
+            cut.used,
+            cut.remnant,
+          ]);
+          cursor += 1;
+        });
+      }
+      totalRow(["TỔNG CỘNG", `${planBars} cây`, "", pieceCountTotal, allowanceTotal, usedTotal, remnantTotal]);
       cursor += 1;
     }
 
     if (result.glass.length > 0) {
       sectionHeader("BOM — KÍNH");
       tableHeader(["Mã kính", "Rộng (mm)", "Cao (mm)", "SL", "Dày (mm)", "Diện tích (m²)"]);
+      let glassQty = 0;
+      let glassArea = 0;
       for (const glass of result.glass) {
+        glassQty += glass.qty * item.quantity;
+        glassArea += glass.areaM2 * glass.qty * item.quantity;
         sheet.addRow([
           glass.code,
           glass.width,
@@ -268,13 +522,20 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
         });
         cursor += 1;
       }
+      totalRow(["TỔNG CỘNG", "", "", glassQty, "", glassArea]).eachCell((cell, col) => {
+        if (col === 6) cell.numFmt = "0.000";
+      });
       cursor += 1;
     }
 
     if (result.panels.length > 0) {
       sectionHeader("BOM — PANEL / LAM");
       tableHeader(["Mã panel", "Rộng (mm)", "Cao (mm)", "SL", "Dày (mm)", "Diện tích (m²)"]);
+      let panelQty = 0;
+      let panelArea = 0;
       for (const panel of result.panels) {
+        panelQty += panel.qty * item.quantity;
+        panelArea += panel.areaM2 * panel.qty * item.quantity;
         sheet.addRow([
           panel.code,
           panel.width,
@@ -287,13 +548,18 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
         });
         cursor += 1;
       }
+      totalRow(["TỔNG CỘNG", "", "", panelQty, "", panelArea]).eachCell((cell, col) => {
+        if (col === 6) cell.numFmt = "0.000";
+      });
       cursor += 1;
     }
 
     if (result.accessories.length > 0) {
       sectionHeader("BOM — PHỤ KIỆN");
       tableHeader(["Mã phụ kiện", "Tên", "SL", "Đơn vị", "", ""]);
+      let accessoryQty = 0;
       for (const accessory of result.accessories) {
+        accessoryQty += accessory.qty * item.quantity;
         sheet.addRow([
           accessory.code,
           accessory.name ?? "—",
@@ -304,6 +570,7 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
         ]);
         cursor += 1;
       }
+      totalRow(["TỔNG CỘNG", "", "", accessoryQty, "", ""]);
       cursor += 1;
     }
 

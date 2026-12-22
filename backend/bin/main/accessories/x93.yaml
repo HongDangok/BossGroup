@@ -1,0 +1,98 @@
+# BOM chuẩn phụ kiện hệ x93 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: x93
+name: "X93"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-so-truot-dung-khoa-ban-nguyet-or-chot-sap-x93
+    name: "CỬA SỔ TRƯỢT DÙNG KHÓA BÁN NGUYỆT OR CHỐT SẠP - X93"
+    active: true
+    items:
+      - { code: "Y06/II-L", name: "Khóa bán nguyệt trái", unit: "cái", qty: 1 }
+      - { code: "Y06/II-R", name: "Khóa bán nguyệt phải", unit: "cái", qty: 0 }
+      - { code: "TLS12K", name: "Chốt sập cửa trượt", unit: "cái", qty: 0 }
+      - { code: "SDS-1A", name: "Vấu chốt sập cửa trượt", unit: "cái", qty: 0 }
+      - { code: "Y05-18A", name: "Móc khóa bán nguyệt KINLONG-XINGFA", unit: "cái", qty: 1 }
+      - { code: "CL50G33K24", name: "Con lăn đơn KINLONG-XINGFA", unit: "con", qty: 4 }
+      - { code: "LSL2001", name: "Con lăn kép KINLONG-XINGFA", unit: "con", qty: 0 }
+      - { code: "CL11", name: "Con lăn đơn KL - dùng SHAL", unit: "con", qty: 0 }
+      - { code: "FKD", name: "Chống đập cánh", unit: "cái", qty: 1 }
+      - { code: "FKA+B", name: "Vấu chống rung", unit: "đôi", qty: 4 }
+      - { code: "DG03", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG04", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG01", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG02", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+      - { code: "FDK", name: "Chống nhấc cánh cửa trượt XINGFA", unit: "cái", qty: 1 }
+      - { code: "CNSH", name: "Chống nhấc cửa trượt SHAL", unit: "đôi", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 8 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 8 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "CST 2 cánh"
+        items:
+          - { code: "Y06/II-L", qty: 1 }
+          - { code: "CL50G33K24", note: "Mặc định con lăn đơn" }
+          - { code: "VID32", note: "Thêm vít bắt khung" }
+  - code: cua-so-truot-dung-thanh-chot-chot-sap-x93
+    name: "CỬA SỔ TRƯỢT DÙNG THANH CHỐT + CHỐT SẬP - X93"
+    active: true
+    items:
+      - { code: "TLG01-600", name: "Thanh chốt cửa trượt 600", unit: "0", qty: 1 }
+      - { code: "TLG01-1000", name: "Thanh chốt cửa trượt 1000", unit: "thanh", qty: 0 }
+      - { code: "TLG01-1200", name: "Thanh chốt cửa trượt 1200", unit: "thanh", qty: 0 }
+      - { code: "CZS319", name: "Tay nắm cửa sổ mở quay/hất", unit: "bộ", qty: 1 }
+      - { code: "U03C", name: "Vấu đa điểm cửa trượt", unit: "cái", qty: 2 }
+      - { code: "TLS12K", name: "Chốt sập cửa trượt", unit: "cái", qty: 1 }
+      - { code: "SDS-1A", name: "Vấu chốt sập cửa trượt", unit: "cái", qty: 1 }
+      - { code: "TLK-11A", name: "Vấu cửa trượt SHAL", unit: "cái", qty: 0 }
+      - { code: "CL50G33K24", name: "Con lăn đơn KINLONG-XINGFA", unit: "con", qty: 4 }
+      - { code: "LSL2001", name: "Con lăn kép KINLONG-XINGFA", unit: "con", qty: 0 }
+      - { code: "ML10", name: "Con lăn kép KL - dùng SHAL", unit: "con", qty: 0 }
+      - { code: "FKD", name: "Chống đập cánh", unit: "cái", qty: 2 }
+      - { code: "FKA+B", name: "Vấu chống rung", unit: "đôi", qty: 4 }
+      - { code: "DG03", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG04", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG01", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG02", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+      - { code: "FDK", name: "Chống nhấc cánh cửa trượt XINGFA", unit: "cái", qty: 1 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 8 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 8 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 2 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 4 }
+    options:
+      - label: "CST 2 cánh"
+        items:
+          - { code: "TLG01-600", qty: 1 }
+          - { code: "VID32", note: "Thêm vít bắt khung" }
+  - code: cua-di-truot-x93
+    name: "Cửa đi trượt - X93"
+    active: true
+    items:
+      - { code: "DLS10HS-L", name: "Khóa cửa đi trượt 1 mặt chìa - trái", unit: "bộ", qty: 1 }
+      - { code: "DLS10HS-R", name: "Khóa cửa đi trượt 1 mặt chìa - phải", unit: "bộ", qty: 0 }
+      - { code: "TLS12K", name: "Chốt sập cửa trượt", unit: "cái", qty: 1 }
+      - { code: "SDS-1A", name: "Vấu chốt sập cửa trượt", unit: "cái", qty: 2 }
+      - { code: "LSL2001", name: "Con lăn kép KINLONG-XINGFA", unit: "con", qty: 4 }
+      - { code: "FKD", name: "Chống đập cánh", unit: "cái", qty: 2 }
+      - { code: "FKA+B", name: "Vấu chống rung", unit: "đôi" }
+      - { code: "DG03", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG04", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG01", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+      - { code: "DG02", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+      - { code: "FDK", name: "Chống nhấc cánh cửa trượt XINGFA", unit: "cái", qty: 1 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 8 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 16 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 4 }
+    options:
+      - label: "CDT 2 cánh"
+        items:
+          - { code: "DLS10HS-L", qty: 1 }
+          - { code: "DLS10HS-R", note: "trái" }
+          - { code: "VID32", note: "Thêm vít bắt khung" }
+      - label: "CDT 3 cánh"
+        items:
+          - { code: "DLS10HS-R", note: "trái" }
+      - label: "CDT 4 cánh"
+        items:
+          - { code: "DLS10HS-R", note: "trái" }

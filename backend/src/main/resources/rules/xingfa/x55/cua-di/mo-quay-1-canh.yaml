@@ -4,3 +4,19 @@ system: xingfa/x55
 category: cua-di
 opening: mo-quay-1-canh
 version: 1
+
+# Rule chưa có parts/derived (chờ công thức cắt). Phụ kiện theo BOM chuẩn
+# "Cửa đi 1 cánh - X55" (2. Phụ kiện.xls), biến thể "Chìa 1 bên", tay nắm mở ngoài;
+# VIB19 gộp 2 dòng nguồn (2+6).
+accessories:
+  - { code: "MSB28/I", name: "Thân khóa đa điểm", unit: "cái", qty: 1 }
+  - { code: "MZS20", name: "Tay nắm cửa đi mở quay", unit: "đôi", qty: 1 }
+  - { code: "AMS26-9A", name: "Miệng khóa cửa một cánh", unit: "cái", qty: 1 }
+  - { code: "KIL4730/T", name: "Lõi khóa cửa đi 1 mặt chìa - mở ngoài", unit: "cái", qty: 1 }
+  - { code: "N39", name: "Biên khóa cửa đi 2 cánh", unit: "cái", qty: 2 }
+  - { code: "SK32", name: "Vấu cửa 1 cánh", unit: "cái", qty: 2 }
+  - { code: "LHD63-R", name: "Bản lề 3D-63 Phải", unit: "bộ", qty: 3 }
+  - { code: "KEVL", name: "Ke V bắt đố chân cửa đi - K - V - Lệch", unit: "cái", qty: 2 }
+  - { code: "KEVV", name: "Ke V bắt đố - K - V - Bằng", unit: "cái", qty: 2 }
+  - { code: "VID19", name: "Vít INOX đầu dù - V - IN - M4.2*19", unit: "con", qty: 17 }
+  - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 8 }

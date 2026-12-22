@@ -11,6 +11,8 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
     Optional<UserAccount> findByUsername(String username);
 
+    Optional<UserAccount> findByIdAndTenantId(UUID id, UUID tenantId);
+
     List<UserAccount> findByTenantIdOrderByUsernameAsc(UUID tenantId);
 
     boolean existsByUsername(String username);

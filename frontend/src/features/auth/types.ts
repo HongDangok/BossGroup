@@ -34,7 +34,10 @@ export type AccountView = {
   displayName: string;
   email: string | null;
   active: boolean;
+  pendingApproval: boolean;
   roles: string[];
+  loginCount: number;
+  lastLoginAt: string | null;
 };
 
 export type CreateAccountInput = {
@@ -43,4 +46,11 @@ export type CreateAccountInput = {
   email?: string;
   password: string;
   roleCodes: string[];
+};
+
+export type RegisterInput = {
+  username: string;
+  displayName: string;
+  email?: string;
+  password: string;
 };

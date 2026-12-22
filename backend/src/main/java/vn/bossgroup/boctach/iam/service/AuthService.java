@@ -1,6 +1,7 @@
 package vn.bossgroup.boctach.iam.service;
 
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,14 +76,29 @@ public class AuthService {
 
     @Transactional
     public AuthResponse login(String username, String password, String userAgent, String ip) {
-        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+        try {
+            authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+        } catch (DisabledException ex) {
+            throw accountBlockedError(username);
+        }
         UserAccount user = userRepository.findByUsername(username)
                 .orElseThrow(() -> ApiException.unauthorized("UNAUTHORIZED", "Sai tài khoản hoặc mật khẩu"));
         if (!user.isActive()) {
             throw ApiException.unauthorized("ACCOUNT_DISABLED", "Tài khoản đã bị khóa");
         }
+        user.setLoginCount(user.getLoginCount() + 1);
+        user.setLastLoginAt(Instant.now());
         Tenant tenant = requireTenant(user);
         return issue(user, tenant, userAgent, ip).response();
+    }
+
+    private ApiException accountBlockedError(String username) {
+        boolean pending = userRepository.findByUsername(username)
+                .map(UserAccount::isPendingApproval)
+                .orElse(false);
+        return pending
+                ? ApiException.unauthorized("ACCOUNT_PENDING", "Tài khoản đang chờ quản trị viên phê duyệt")
+                : ApiException.unauthorized("ACCOUNT_DISABLED", "Tài khoản đã bị khóa");
     }
 
     @Transactional

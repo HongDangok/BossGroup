@@ -162,6 +162,7 @@ export function PreviewCombined({
               <TableHead>Kiểu mở</TableHead>
               <TableHead className="text-right">Kích thước</TableHead>
               <TableHead className="text-right">SL</TableHead>
+              <TableHead className="text-right">Phụ kiện</TableHead>
               <TableHead className="text-right">Thành tiền</TableHead>
             </TableRow>
           </TableHeader>
@@ -194,6 +195,15 @@ export function PreviewCombined({
                     </span>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{item.quantity}</TableCell>
+                  <TableCell className="text-right tabular-nums">
+                    {item.preview.result.accessories.length > 0 ? (
+                      <span className="text-[12px] text-foreground">
+                        {item.preview.result.accessories.length} loại
+                      </span>
+                    ) : (
+                      <span className="text-[12px] text-muted-foreground">—</span>
+                    )}
+                  </TableCell>
                   <TableCell className="text-right">
                     <p
                       className={

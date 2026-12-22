@@ -60,6 +60,17 @@ glass:
   - { code: KINH_FIX, qty: "co_fix*n_o_fix", width: "kinh_fix_rong", height: "kinh_fix_cao", thickness: "kinh_day" }
 
 accessories:
-  - { code: TAY_NAM_DA_DIEM, name: "Tay nắm đa điểm KinLong", qty: "n_canh" }
-  - { code: THANH_DA_DIEM_1000, name: "Thanh đa điểm 1000 KinLong", qty: "n_canh" }
-  - { code: BANH_XE_DOI, name: "Bánh xe đôi KinLong", qty: "2*n_canh" }
+  # BOM chuẩn "Cửa đi trượt - X93" (2. Phụ kiện.xls), đã bỏ vật tư không rõ SL (FKA+B)
+  - { code: "DLS10HS-L", name: "Khóa cửa đi trượt 1 mặt chìa - trái", unit: "bộ", qty: 1 }
+  - { code: "TLS12K", name: "Chốt sập cửa trượt", unit: "cái", qty: 1 }
+  - { code: "SDS-1A", name: "Vấu chốt sập cửa trượt", unit: "cái", qty: 2 }
+  - { code: "LSL2001", name: "Con lăn kép KINLONG-XINGFA", unit: "con", qty: 4 }
+  - { code: "FKD", name: "Chống đập cánh", unit: "cái", qty: 2 }
+  - { code: "DG03", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+  - { code: "DG04", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+  - { code: "DG01", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+  - { code: "DG02", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+  - { code: "FDK", name: "Chống nhấc cánh cửa trượt XINGFA", unit: "cái", qty: 1 }
+  - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 8 }
+  - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 16 }
+  - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 4 }

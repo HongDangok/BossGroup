@@ -4,11 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Loader2, Plus, UserPlus } from "lucide-react";
+import { CheckCircle2, Loader2, Lock, LockOpen, Plus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { accountApi } from "@/features/auth/api";
 import type { AccountRole, AccountView } from "@/features/auth/types";
 import { ApiError } from "@/lib/api/problem";
+import { formatDateTime } from "@/lib/format";
 import { useAuth } from "@/components/providers/auth-provider";
 import { PageHeader } from "@/components/shared/page-header";
 import { ErrorState, LoadingPanel } from "@/components/shared/feedback";
@@ -47,13 +48,15 @@ const accountSchema = z.object({
 type AccountValues = z.infer<typeof accountSchema>;
 
 export function AccountManagementView() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const [accounts, setAccounts] = useState<AccountView[]>();
   const [roles, setRoles] = useState<AccountRole[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [createError, setCreateError] = useState<string | null>(null);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [lockingId, setLockingId] = useState<string | null>(null);
 
   const form = useForm<AccountValues>({
     resolver: zodResolver(accountSchema),
@@ -110,17 +113,118 @@ export function AccountManagementView() {
         ),
       },
       {
-        id: "status",
-        header: "Trạng thái",
+        id: "logins",
+        header: "Đăng nhập",
         cell: (account: AccountView) => (
-          <Badge variant={account.active ? "success" : "destructive"}>
-            {account.active ? "Đang hoạt động" : "Đã khóa"}
-          </Badge>
+          <div>
+            <p className="font-medium tabular-nums text-foreground">
+              {account.loginCount.toLocaleString("vi-VN")} lần
+            </p>
+            <p className="text-[11px] text-muted-foreground">
+              {account.lastLoginAt ? formatDateTime(account.lastLoginAt) : "Chưa đăng nhập"}
+            </p>
+          </div>
         ),
       },
+      {
+        id: "status",
+        header: "Trạng thái",
+        cell: (account: AccountView) => {
+          if (account.pendingApproval) {
+            return <Badge variant="warning">Chờ duyệt</Badge>;
+          }
+          return (
+            <Badge variant={account.active ? "success" : "destructive"}>
+              {account.active ? "Đang hoạt động" : "Đã khóa"}
+            </Badge>
+          );
+        },
+      },
+      {
+        id: "actions",
+        header: "",
+        cell: (account: AccountView) => {
+          if (account.pendingApproval) {
+            return (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={approvingId === account.id}
+                onClick={() => void onApprove(account)}
+              >
+                {approvingId === account.id ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <CheckCircle2 className="size-4" />
+                )}
+                Duyệt
+              </Button>
+            );
+          }
+          if (account.active) {
+            if (account.id === user?.id) return null;
+            return (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={lockingId === account.id}
+                onClick={() => void onToggleLock(account, true)}
+              >
+                {lockingId === account.id ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Lock className="size-4" />
+                )}
+                Khóa
+              </Button>
+            );
+          }
+          return (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={lockingId === account.id}
+              onClick={() => void onToggleLock(account, false)}
+            >
+              {lockingId === account.id ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <LockOpen className="size-4" />
+              )}
+              Mở khóa
+            </Button>
+          );
+        },
+      },
     ],
-    [roles],
+    [roles, approvingId, lockingId, user],
   );
+
+  async function onApprove(account: AccountView) {
+    setApprovingId(account.id);
+    try {
+      await accountApi.approve(account.id);
+      toast.success(`Đã duyệt tài khoản @${account.username}`);
+      await load();
+    } catch (caught) {
+      toast.error(caught instanceof ApiError ? caught.message : "Không thể duyệt tài khoản");
+    } finally {
+      setApprovingId(null);
+    }
+  }
+
+  async function onToggleLock(account: AccountView, lock: boolean) {
+    setLockingId(account.id);
+    try {
+      await (lock ? accountApi.lock(account.id) : accountApi.unlock(account.id));
+      toast.success(lock ? `Đã khóa tài khoản @${account.username}` : `Đã mở khóa tài khoản @${account.username}`);
+      await load();
+    } catch (caught) {
+      toast.error(caught instanceof ApiError ? caught.message : "Không thể thay đổi trạng thái tài khoản");
+    } finally {
+      setLockingId(null);
+    }
+  }
 
   async function onCreate(values: AccountValues) {
     setCreateError(null);

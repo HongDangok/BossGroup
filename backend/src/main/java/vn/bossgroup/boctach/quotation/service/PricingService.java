@@ -2,6 +2,9 @@ package vn.bossgroup.boctach.quotation.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import vn.bossgroup.boctach.catalog.domain.Profile;
+import vn.bossgroup.boctach.catalog.repository.ProfileRepository;
+import vn.bossgroup.boctach.catalog.repository.SystemVariantRepository;
 import vn.bossgroup.boctach.common.tenant.TenantContext;
 import vn.bossgroup.boctach.quotation.domain.PriceList;
 import vn.bossgroup.boctach.quotation.domain.PriceListItem;
@@ -29,11 +32,17 @@ public class PricingService {
 
     private final PriceListRepository priceListRepository;
     private final PriceListItemRepository priceListItemRepository;
+    private final SystemVariantRepository variantRepository;
+    private final ProfileRepository profileRepository;
 
     public PricingService(PriceListRepository priceListRepository,
-                          PriceListItemRepository priceListItemRepository) {
+                          PriceListItemRepository priceListItemRepository,
+                          SystemVariantRepository variantRepository,
+                          ProfileRepository profileRepository) {
         this.priceListRepository = priceListRepository;
         this.priceListItemRepository = priceListItemRepository;
+        this.variantRepository = variantRepository;
+        this.profileRepository = profileRepository;
     }
 
     public PricedBom price(TakeoffResult result) {
@@ -51,11 +60,28 @@ public class PricingService {
         List<PricedBom.PricedComponent> components = new ArrayList<>();
         Set<String> warnings = new LinkedHashSet<>();
 
+        // Giá nhôm theo Kg: quy đổi chiều dài thành khối lượng qua weight_per_m của profile theo hệ
+        Map<String, java.math.BigDecimal> profileWeights = new LinkedHashMap<>();
+        if (result.variant() != null && !result.variant().isBlank()) {
+            variantRepository.findByRuleDir(result.variant()).ifPresent(variant -> {
+                for (Profile profile : profileRepository.findByVariantIdOrderByCodeAsc(variant.getId())) {
+                    profileWeights.put(profile.getCode(), profile.getWeightPerM());
+                }
+            });
+        }
+
         for (var part : result.parts()) {
             BigDecimal meters = BigDecimal.valueOf(part.length())
                     .divide(MM_PER_M, 4, RoundingMode.HALF_UP)
                     .multiply(BigDecimal.valueOf(part.qty()));
-            components.add(component(items, "PROFILE", part.profile(), part.name(), "m", meters, warnings));
+            BigDecimal weight = part.profile() == null ? null : profileWeights.get(part.profile());
+            if (weight == null || weight.signum() <= 0) {
+                warnings.add("Thiếu khối lượng (kg/m) của profile " + part.profile());
+                components.add(component(items, "PROFILE", part.profile(), part.name(), "m", meters, warnings));
+            } else {
+                BigDecimal kg = meters.multiply(weight).setScale(4, RoundingMode.HALF_UP);
+                components.add(component(items, "PROFILE", part.profile(), part.name(), "kg", kg, warnings));
+            }
         }
         for (var glass : result.glass()) {
             BigDecimal area = BigDecimal.valueOf(glass.areaM2()).multiply(BigDecimal.valueOf(glass.qty()));

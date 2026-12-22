@@ -1,0 +1,59 @@
+# BOM chuẩn phụ kiện hệ bwd68 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: bwd68
+name: "BWD68"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-xep-truot-bwd68
+    name: "CỬA XẾP TRƯỢT BWD68"
+    active: false
+    items:
+      - { code: "SDLK50.33.22C025H5", name: "Thân khóa đa điểm", unit: "bộ", qty: 0 }
+      - { code: "SDL51.32.22C38", name: "Thân khóa đơn điểm", unit: "cái", qty: 0 }
+      - { code: "ALPD50.07.38", name: "Miệng khóa cửa đi", unit: "cái", qty: 0 }
+      - { code: "HSD605.012012H5", name: "Tay nắm cửa đi mở quay", unit: "bộ", qty: 0 }
+      - { code: "C99.4545C4T029", name: "Lõi khóa cửa đi 1 mặt chìa - mở trong", unit: "bộ", qty: 0 }
+      - { code: "ABR65.40.011H5", name: "Bánh xe BWD68", unit: "bộ", qty: 0 }
+      - { code: "ASH63.00.012X", name: "Bản lề BWD68", unit: "bộ", qty: 0 }
+      - { code: "AHH65.00.011H5", name: "Bản lề có tay kéo BWD68", unit: "bộ", qty: 0 }
+      - { code: "PH171.00.011H5", name: "Tay gạt", unit: "bộ", qty: 0 }
+      - { code: "B.LD.M05EA75B", name: "Vít tay nắm cửa sổ bằng inox", unit: "con", qty: 0 }
+      - { code: "SP07.07.40C021X", name: "Trục vuông", unit: "cái", qty: 0 }
+      - { code: "AGC65.14.021X", name: "Thân tay gạt", unit: "bộ", qty: 0 }
+      - { code: "ASB65.10.06", name: "Bộ chốt nhựa BWD68", unit: "bộ", qty: 0 }
+      - { code: "TBL65.01", name: "Chống đập (Cửa mở quay)", unit: "bộ", qty: 0 }
+      - { code: "AALP10.021", name: "Vấu khóa có thể điều chỉnh", unit: "cái", qty: 0 }
+      - { code: "ALR10.10.021", name: "Đầu khóa biên", unit: "cái", qty: 0 }
+      - { code: "GE701471.X", name: "Gioăng kín khít xếp trượt (Cánh móc 94+120)", unit: "md", qty: 0 }
+      - { code: "HP14.1", name: "Zoăng cánh ngang trên cửa xếp trượt hệ BWD68", unit: "md", qty: 0 }
+      - { code: "G705571.X", name: "Zoăng cánh đứng cửa xếp trượt (Cánh bánh xe) BWD68", unit: "md", qty: 0 }
+      - { code: "G768800.X", name: "Thanh Tyren phi 6 inox", unit: "thanh", qty: 0 }
+      - { code: "G022806.X", name: "Ray inox BWD68", unit: "thanh", qty: 0 }
+      - { code: "G", name: "Gioăng ray vát BWD68", unit: "md", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "3.0.0"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }
+          - { code: "VID32", note: "Thêm vít bắt khung" }
+      - label: "4.3.1"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }
+      - label: "5.0.0"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }
+      - label: "6.3.3"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }
+      - label: "SHAL | 6.5.1"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }
+      - label: "SHAL | 8.5.3"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }
+      - label: "SHAL | 8.7.1"
+        items:
+          - { code: "ALPD50.07.38", note: "Mở Ngoài" }

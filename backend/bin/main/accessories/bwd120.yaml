@@ -1,0 +1,55 @@
+# BOM chuẩn phụ kiện hệ bwd120 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: bwd120
+name: "BWD120"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-di-truot-bwd120
+    name: "CỬA ĐI TRƯỢT - BWD120"
+    active: false
+    items:
+      - { code: "MALH10.4030.011", name: "Tay nắm chôt âm Beethoven MALH10.4030.011", unit: "chiếc", qty: 0 }
+      - { code: "MABH10.040.011", name: "Tay nắm chôt âm Beethoven(có lõi khóa) MABH10.040.011", unit: "chiếc", qty: 0 }
+      - { code: "BH466.13.012", name: "Tay nắm cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "BHAB466.05.80C023", name: "Ốc tay nắm lùa", unit: "bộ", qty: 0 }
+      - { code: "SDT46.28.22C", name: "Thân khóa cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "SLP48.03.069", name: "Miệng khóa cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "CC53.011011", name: "Ốp khóa", unit: "bộ", qty: 0 }
+      - { code: "C99.3535C4T029", name: "Lõi khóa", unit: "chiếc", qty: 0 }
+      - { code: "MAL426.30.011", name: "Chốt âm MAL426", unit: "chiếc", qty: 0 }
+      - { code: "BH426.10.011", name: "Tay nắm âm BH426 (Giả)", unit: "chiếc", qty: 0 }
+      - { code: "AH207.00.012H5", name: "Tay nắm lưỡi gà", unit: "bộ", qty: 0 }
+      - { code: "AHF35.45C", name: "Lưỡi gà 65+120+56", unit: "chiếc", qty: 0 }
+      - { code: "TTC31.35.069X", name: "T chuyển động", unit: "chiếc", qty: 0 }
+      - { code: "LPE45.95.17C069H4", name: "Đầu khóa biên cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "SLP42.01.069", name: "Vấu khóa cửa lùa", unit: "chiếc", qty: 0 }
+      - { code: "RGP10.00.38X(D)", name: "Bánh xe dẫn hướng cửa đi", unit: "cái", qty: 0 }
+      - { code: "R19.163107.38", name: "Bánh xe R19", unit: "chiếc", qty: 0 }
+      - { code: "R13.163107.07H5", name: "Bánh xe R13", unit: "chiếc", qty: 0 }
+      - { code: "BD40.01.06", name: "Chống va đập cửa", unit: "chiếc", qty: 0 }
+      - { code: "KVC-KBBWD120+180", name: "Khung bao cửa đi lùa BWD120+180", unit: "cái", qty: 0 }
+      - { code: "KVC-CBWD120+180", name: "Cánh cửa đi lùa BWD120+180", unit: "cái", qty: 0 }
+      - { code: "KVC-KBVBWD120", name: "Khung bao vách cửa đi lùa BWD120", unit: "cái", qty: 0 }
+      - { code: "GE768101.13.9", name: "Ke tăng cứng khung, khung cố định 120", unit: "cái", qty: 0 }
+      - { code: "GE768101.12.6", name: "Ke tăng cứng khung cố định 94 - cánh 120", unit: "cái", qty: 0 }
+      - { code: "GE701471.X", name: "Gioăng kín khít xếp trượt (Cánh móc 94+120)", unit: "md", qty: 0 }
+      - { code: "HP13.1", name: "Gioăng ống Ø4", unit: "md", qty: 0 }
+      - { code: "HP09.1", name: "Gioăng kính trong", unit: "md", qty: 0 }
+      - { code: "HP02A.1", name: "Gioăng kính ngoài", unit: "md", qty: 0 }
+      - { code: "HP06", name: "Gioăng góc kính ngoài", unit: "cái", qty: 0 }
+      - { code: "HP11.1", name: "Gioăng chống đập cánh / HOPO120,180", unit: "md", qty: 0 }
+      - { code: "G022803.X", name: "Ray inox", unit: "thanh", qty: 0 }
+      - { code: "G025002.X", name: "Nắp rãnh khoá", unit: "thanh", qty: 0 }
+      - { code: "G025003.X", name: "Nắp rãnh C", unit: "thanh", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "CĐT 2 cánh"
+        items:
+          - { code: "MAL426.30.011", note: "Đi với khoá D" }
+          - { code: "AH207.00.012H5", note: "Đi với Beethoven" }
+          - { code: "R19.163107.38", note: "Mặc định" }
+          - { code: "KVC-KBBWD120+180", note: "Mặc định cửa ray cao (Ray thấp bớt đi)" }
+          - { code: "VID32", note: "Thêm vít bắt khung" }

@@ -5,3 +5,19 @@ category: cua-so
 opening: mo-quay-2-canh
 version: 1
 params: { a: 45, b: 40, k: 4, cutAngle: 45 }
+
+# Rule chưa có parts/derived (chờ công thức cắt). Phụ kiện theo BOM chuẩn
+# "Cửa sổ mở quay ngoài 2 cánh - X55" (2. Phụ kiện.xls), bản lề 12".
+accessories:
+  - { code: "LZDC01-400", name: "Thanh chốt mở quay 400", unit: "thanh", qty: 1 }
+  - { code: "CZS319", name: "Tay nắm cửa sổ mở quay/hất", unit: "bộ", qty: 1 }
+  - { code: "ZA1-6A", name: "Vấu cửa hai cánh", unit: "cái", qty: 2 }
+  - { code: "HC400A-12\"", name: "Bản lề ma sát 305 ( 12\" )", unit: "cái", qty: 4 }
+  - { code: "1630FJS-16", name: "Chống sệ", unit: "cái", qty: 4 }
+  - { code: "BS", name: "Bịt đầu đố động cửa sổ", unit: "đôi", qty: 2 }
+  - { code: "CDG10B + MCX160A", name: "Chốt bật KinLong", unit: "chiếc", qty: 2 }
+  - { code: "SK30", name: "Đế chốt đố động", unit: "cái", qty: 2 }
+  - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 16 }
+  - { code: "VID13", name: "Vít INOX đầu dù - V - IN - M4.2*13", unit: "con", qty: 16 }
+  - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 14 }
+  - { code: "VId32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 3 }

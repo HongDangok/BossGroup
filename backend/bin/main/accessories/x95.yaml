@@ -1,0 +1,43 @@
+# BOM chuẩn phụ kiện hệ x95 — nguồn: '2. Phụ kiện.xls' (sheet 'Tong hop PK'), đã bỏ giá.
+# items = danh mục mặc định (qty = SL). options = ghi đè theo biến thể:
+# BOM cho biến thể X = item có qty>0 tại ô X, hoặc không có ô X và SL>0; ô dạng chữ = ghi chú.
+system: x95
+name: "X95"
+source_file: "2. Phụ kiện.xls"
+sets:
+  - code: cua-di-truot-x95
+    name: "Cửa đi trượt - X95"
+    active: false
+    items:
+      - { code: "DLS10HS-L", name: "Khóa cửa đi trượt 1 mặt chìa - trái", unit: "bộ", qty: 0 }
+      - { code: "DLS10HS-R", name: "Khóa cửa đi trượt 1 mặt chìa - phải", unit: "bộ", qty: 0 }
+      - { code: "CZS123", name: "Tay nắm đa điểm 95", unit: "cái", qty: 0 }
+      - { code: "TLS12K", name: "Chốt sập cửa trượt", unit: "cái", qty: 0 }
+      - { code: "SDS-1A", name: "Vấu chốt sập cửa trượt", unit: "cái", qty: 0 }
+      - { code: "SHL95", name: "Con lăn kép KINLONG-XINGFA", unit: "con", qty: 0 }
+      - { code: "FKD", name: "Chống đập cánh", unit: "cái", qty: 0 }
+      - { code: "T95-01", name: "Hố cài tay nắm 95", unit: "cái", qty: 0 }
+      - { code: "T95-02", name: "Vấu hãm thanh chốt 95", unit: "cái", qty: 0 }
+      - { code: "T95-03", name: "Miệng vấu thanh chốt 95", unit: "cái", qty: 0 }
+      - { code: "T95-04", name: "Chống lắc trên dưới cửa trượt 95", unit: "cái", qty: 0 }
+      - { code: "T95-05A", name: "Chống đập cánh 95", unit: "cái", qty: 0 }
+      - { code: "T95-06", name: "Dẫn hướng trên dưới 95", unit: "cái", qty: 0 }
+      - { code: "T95-07", name: "Bịt dưới khung đứng 95", unit: "cái", qty: 0 }
+      - { code: "T95-08", name: "Bịt trên khung đứng 95", unit: "cái", qty: 0 }
+      - { code: "T95-09", name: "Chống nhấc 95", unit: "cái", qty: 0 }
+      - { code: "T95-10", name: "Móc chặn dưới 95", unit: "cái", qty: 0 }
+      - { code: "T95-11", name: "Móc chặn trên 95", unit: "cái", qty: 0 }
+      - { code: "T95-12", name: "Bịt cây ghép giữa 95", unit: "cái", qty: 0 }
+      - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 0 }
+      - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 0 }
+      - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 0 }
+    options:
+      - label: "CDT 2 cánh"
+        items:
+          - { code: "VIT32", note: "Cửa X55" }
+          - { code: "VIB19", qty: 300 }
+      - label: "CDT 3 cánh"
+        items:
+          - { code: "VIT32", note: "Mặt dựng" }
+          - { code: "VIB19", qty: 300 }
