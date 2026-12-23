@@ -34,6 +34,7 @@ type Layout = {
   fixBand: number;
   doorY: number;
   fixValue: number | null;
+  swingDoor: boolean;
 };
 
 function clampSize(value: number | undefined, fallback: number) {
@@ -59,6 +60,8 @@ function computeLayout(
   const isXT = slug.includes("xep-truot");
   const isSlide = !isXT && slug.includes("mo-truot");
   const isTurn = !isXT && !isSlide && slug.includes("mo-quay");
+  // Cửa đi mở quay: khung bao chỉ có 2 đứng + ngang trên, không có thanh dưới
+  const swingDoor = opening.categoryCode === "cua-di" && isTurn;
 
   const fixRaw = p.h_fix ?? (p.co_fix === 1 ? p.f_fix : undefined);
   const fixValue = fixRaw !== undefined && Number.isFinite(fixRaw) ? fixRaw : null;
@@ -68,7 +71,7 @@ function computeLayout(
       : 0;
 
   const doorY = innerY + fixBand;
-  const doorH = innerH - fixBand;
+  const doorH = swingDoor ? H - 12 - doorY : innerH - fixBand;
   const panels: Panel[] = [];
 
   if (fixBand > 0) {
@@ -186,7 +189,7 @@ function computeLayout(
     });
   }
 
-  return { W, H, panels, fixBand, doorY, fixValue };
+  return { W, H, panels, fixBand, doorY, fixValue, swingDoor };
 }
 
 function PanelShape({ panel }: { panel: Panel }) {
@@ -261,7 +264,7 @@ export function ElevationDrawing({
     () => computeLayout(opening, params, width, height),
     [opening, params, width, height],
   );
-  const { W, H, panels, fixBand, doorY, fixValue } = layout;
+  const { W, H, panels, fixBand, doorY, fixValue, swingDoor } = layout;
 
   const backPanels = panels.filter((p) => p.symbol.type === "slide" && p.symbol.back);
   const frontPanels = panels.filter((p) => !(p.symbol.type === "slide" && p.symbol.back));
@@ -297,7 +300,15 @@ export function ElevationDrawing({
         </marker>
       </defs>
 
-      <rect x={0} y={0} width={W} height={H} fill="#ffffff" stroke={LINE} strokeWidth={18} />
+      {swingDoor ? (
+        <g stroke={LINE} strokeWidth={18} strokeLinecap="square">
+          <line x1={0} y1={0} x2={W} y2={0} />
+          <line x1={0} y1={0} x2={0} y2={H} />
+          <line x1={W} y1={0} x2={W} y2={H} />
+        </g>
+      ) : (
+        <rect x={0} y={0} width={W} height={H} fill="#ffffff" stroke={LINE} strokeWidth={18} />
+      )}
 
       {fixBand > 0 ? (
         <rect

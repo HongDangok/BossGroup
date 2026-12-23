@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Alert } from "@/components/shared/alert";
-import { ArrowLeft, ArrowRight, Check, DoorOpen, KeyRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, DoorOpen, DraftingCompass, KeyRound } from "lucide-react";
 import type { OpeningType, SystemVariant } from "@/features/catalog/types";
 import { useOpenings } from "@/features/catalog/hooks";
 import { useRules } from "@/features/rules/hooks";
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { categoryName } from "@/lib/constants";
 import { openingImage } from "@/features/takeoff/opening-images";
+import { QuickConfig, type QuickConfigApply } from "./quick-config";
 
 // Thời gian nhấn giữ trên màn cảm ứng trước khi hiện pop-up ảnh
 const LONG_PRESS_MS = 350;
@@ -28,6 +29,7 @@ export function StepOpening({
   onBack,
   onNext,
   onViewCart,
+  onQuickConfig,
   canViewRules,
 }: {
   variant: SystemVariant;
@@ -38,6 +40,7 @@ export function StepOpening({
   onBack: () => void;
   onNext: () => void;
   onViewCart: () => void;
+  onQuickConfig: (apply: QuickConfigApply) => void;
   canViewRules: boolean;
 }) {
   const [continueAttempted, setContinueAttempted] = useState(false);
@@ -200,6 +203,25 @@ export function StepOpening({
           </div>
         </div>
       )}
+
+      {(openings.data ?? []).length > 0 ? (
+        <details className="group rounded-xl border border-border bg-card">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium">
+            <span className="inline-flex items-center gap-2">
+              <DraftingCompass className="size-4 text-brand-700" />
+              Vẽ nhanh cấu hình 2D
+              <span className="text-[11px] font-normal text-muted-foreground">
+                — chia ô, đổi kiểu mở, hệ tự tìm rule
+              </span>
+            </span>
+            <span className="text-[11px] text-muted-foreground group-open:hidden">Mở rộng</span>
+            <span className="hidden text-[11px] text-muted-foreground group-open:inline">Thu gọn</span>
+          </summary>
+          <div className="border-t border-border/70 p-4">
+            <QuickConfig openings={openings.data ?? []} onApply={onQuickConfig} />
+          </div>
+        </details>
+      ) : null}
 
       {continueAttempted && selectedOpenings.length === 0 ? (
         <Alert tone="warning" title="Chưa chọn kiểu mở">

@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import type { OpeningType } from "@/features/catalog/types";
 import type { TakeoffLineView } from "@/features/takeoff/types";
 import { ElevationDrawing } from "@/features/takeoff/components/wizard/elevation-drawing";
+import { paramLabel } from "@/features/takeoff/lib/param-labels";
 import { profileRoleLabel, categoryName } from "@/lib/constants";
 import { formatNumber } from "@/lib/format";
 import {
@@ -585,7 +586,7 @@ export async function exportPreviewToExcel(items: ExportPreviewItem[]) {
         return a.localeCompare(b);
       });
       for (const [key, value] of entries) {
-        const row = sheet.addRow([key, value, "", "", "", ""]);
+        const row = sheet.addRow([paramLabel(key), value, "", "", "", ""]);
         row.getCell(2).numFmt = "0.###";
         cursor += 1;
       }

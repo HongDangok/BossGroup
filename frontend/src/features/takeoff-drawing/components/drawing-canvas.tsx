@@ -1,16 +1,23 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Stage, Layer, Line, Text, Circle, Group, Rect, Image as KonvaImage, Transformer } from "react-konva";
+import { Stage, Layer, Line, Text, Circle, Group, Rect, Ellipse, Image as KonvaImage, Transformer } from "react-konva";
 import type Konva from "konva";
 import {
+  Circle as CircleIcon,
+  Eraser,
   Hand,
   ImagePlus,
   Layers,
   Maximize2,
   MousePointer2,
+  Pencil,
   RotateCcw,
   Ruler,
+  Slash,
+  Square,
+  Trash2,
+  Type as TypeIcon,
   X,
   ZoomIn,
   ZoomOut,
@@ -19,9 +26,16 @@ import type { DrawingScene, SceneEntity } from "../types";
 import { DrawingSvg } from "./drawing-svg";
 import { cn } from "@/lib/utils";
 
-type Tool = "pan" | "select" | "measure";
+type Tool = "pan" | "select" | "measure" | "pen" | "eraser" | "text" | "line" | "rect" | "ellipse";
 type View = { scale: number; tx: number; ty: number };
 type Point = { x: number; y: number };
+type Stroke = { id: string; pts: Point[] }; // toạ độ CAD (mm) — nét vẽ bám theo bản vẽ khi pan/zoom
+// Hình vẽ chèn (chữ / nét / chữ nhật / tròn) — toạ độ CAD mm; w,h > 0 (line cho phép âm = chiều tuỳ ý)
+type Shape =
+  | { id: string; kind: "line"; x: number; y: number; w: number; h: number }
+  | { id: string; kind: "rect"; x: number; y: number; w: number; h: number }
+  | { id: string; kind: "ellipse"; x: number; y: number; w: number; h: number }
+  | { id: string; kind: "text"; x: number; y: number; w: number; h: number; text: string; size: number };
 type CanvasImage = {
   id: string;
   el: HTMLImageElement;
@@ -50,6 +64,34 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value));
 }
 
+function distToSegment(p: Point, a: Point, b: Point) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 === 0 ? 0 : ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+/** Điểm (CAD mm) có nằm trên hình vẽ không — dùng để xoay vòng chọn khi các hình chồng nhau. */
+function shapeContainsPoint(s: Shape, p: Point, scale: number) {
+  if (s.kind === "rect") {
+    return p.x >= s.x && p.x <= s.x + s.w && p.y >= s.y && p.y <= s.y + s.h;
+  }
+  if (s.kind === "ellipse") {
+    const rx = s.w / 2 || 1;
+    const ry = s.h / 2 || 1;
+    const dx = (p.x - (s.x + s.w / 2)) / rx;
+    const dy = (p.y - (s.y + s.h / 2)) / ry;
+    return dx * dx + dy * dy <= 1;
+  }
+  if (s.kind === "line") {
+    return distToSegment(p, { x: s.x, y: s.y }, { x: s.x + s.w, y: s.y + s.h }) <= 10 / scale;
+  }
+  const w = s.text.length * s.size * 0.62;
+  return p.x >= s.x && p.x <= s.x + w && p.y >= s.y - s.size * 0.75 && p.y <= s.y + s.size * 0.75;
+}
+
 export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -70,10 +112,30 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
   const fittedRef = useRef(false);
   const panRef = useRef<{ startX: number; startY: number; tx: number; ty: number } | null>(null);
   const measureRef = useRef(false);
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [pending, setPending] = useState<Stroke | null>(null);
+  const pendingRef = useRef<Stroke | null>(null);
+  const drawRef = useRef(false);
+  const eraseRef = useRef(false);
+  const [shapes, setShapes] = useState<Shape[]>([]);
+  const [draft, setDraft] = useState<Shape | null>(null);
+  const draftRef = useRef<Shape | null>(null);
+  const shapeNodeRefs = useRef(new Map<string, Konva.Node>());
+  // ô nhập chữ đặt ngay trên bản vẽ (prompt bị chặn trong một số môi trường)
+  const [textDraft, setTextDraft] = useState<{ sx: number; sy: number; mm: Point; value: string } | null>(null);
+  const textDraftRef = useRef<{ sx: number; sy: number; mm: Point; value: string } | null>(null);
 
-  // clear measure when leaving measure mode
+  // clear measure when leaving measure mode; clear draft when leaving shape tools
   useEffect(() => {
     if (tool !== "measure") setMeasure(null);
+    if (tool !== "line" && tool !== "rect" && tool !== "ellipse") {
+      setDraft(null);
+      draftRef.current = null;
+    }
+    if (tool !== "text") {
+      textDraftRef.current = null;
+      setTextDraft(null);
+    }
   }, [tool]);
 
   const entities = scene.entities;
@@ -149,15 +211,30 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
     () => images.find((img) => img.id === selectedId) ?? null,
     [images, selectedId],
   );
+  const selectedShape = useMemo(
+    () => shapes.find((s) => s.id === selectedId) ?? null,
+    [shapes, selectedId],
+  );
 
-  // gắn/bỏ Transformer vào ảnh đang chọn (chỉ ở chế độ chọn)
+  // bỏ chọn khi hình/ảnh đang chọn bị xóa (tẩy / Delete) — id CAD luôn khớp `selected`
+  useEffect(() => {
+    if (!selectedId) return;
+    if (selected || selectedShape || selectedImage) return;
+    setSelectedId(null);
+  }, [selected, selectedShape, selectedImage, selectedId]);
+
+  // gắn/bỏ Transformer vào ảnh hoặc hình vẽ đang chọn (chỉ ở chế độ chọn)
   useEffect(() => {
     const tr = trRef.current;
     if (!tr) return;
-    const node = tool === "select" && selectedImage ? imageNodeRefs.current.get(selectedImage.id) : null;
+    let node: Konva.Node | null = null;
+    if (tool === "select") {
+      if (selectedImage) node = imageNodeRefs.current.get(selectedImage.id) ?? null;
+      else if (selectedShape) node = shapeNodeRefs.current.get(selectedShape.id) ?? null;
+    }
     tr.nodes(node ? [node] : []);
     tr.getLayer()?.batchDraw();
-  }, [tool, selectedImage, images, view]);
+  }, [tool, selectedImage, selectedShape, shapes, view]);
 
   // ---------- chèn ảnh ----------
 
@@ -186,19 +263,20 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
     }
   };
 
-  // xoá ảnh đang chọn bằng phím Delete
+  // xoá ảnh/hình vẽ đang chọn bằng phím Delete
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!selectedImage) return;
+      if (!selectedImage && !selectedShape) return;
       if (e.key !== "Delete" && e.key !== "Backspace") return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
-      setImages((cur) => cur.filter((img) => img.id !== selectedImage.id));
+      if (selectedImage) setImages((cur) => cur.filter((img) => img.id !== selectedImage.id));
+      if (selectedShape) setShapes((cur) => cur.filter((s) => s.id !== selectedShape.id));
       setSelectedId(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [selectedImage]);
+  }, [selectedImage, selectedShape]);
 
   // ---------- pointer logic ----------
 
@@ -221,6 +299,34 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
       setMeasure({ a: mm, b: mm });
       return;
     }
+    if (tool === "pen") {
+      drawRef.current = true;
+      const mm = mmFromPx(x, y);
+      const stroke: Stroke = { id: `net-${Date.now()}`, pts: [mm] };
+      pendingRef.current = stroke;
+      setPending(stroke);
+      return;
+    }
+    if (tool === "eraser") {
+      eraseRef.current = true;
+      eraseAt(mmFromPx(x, y));
+      return;
+    }
+    if (tool === "text") {
+      // ô nhập mở ở pointerup (xem onStagePointerUp) — mở ở pointerdown sẽ bị
+      // hành vi mặc định của trình duyệt làm mất focus ngay lập tức
+      return;
+    }
+    if (tool === "line" || tool === "rect" || tool === "ellipse") {
+      const mm = mmFromPx(x, y);
+      const start: Shape =
+        tool === "line"
+          ? { id: `net-${Date.now()}`, kind: "line", x: mm.x, y: mm.y, w: 0, h: 0 }
+          : { id: `hinh-${Date.now()}`, kind: tool, x: mm.x, y: mm.y, w: 0, h: 0 };
+      draftRef.current = start;
+      setDraft(start);
+      return;
+    }
   };
 
   const onStagePointerMove = (e: StagePointerEvent) => {
@@ -240,13 +346,191 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
       setMeasure((current) =>
         current ? { a: current.a, b: mm } : current,
       );
+      return;
+    }
+    if (tool === "pen" && drawRef.current) {
+      const mm = mmFromPx(x, y);
+      const current = pendingRef.current;
+      if (!current) return;
+      // chỉ thêm điểm khi cách điểm trước > 2px màn hình để nét mượt không phình dữ liệu
+      const last = current.pts[current.pts.length - 1];
+      const sx = (mm.x - last.x) * view.scale;
+      const sy = (mm.y - last.y) * view.scale;
+      if (Math.hypot(sx, sy) < 2) return;
+      const next: Stroke = { ...current, pts: [...current.pts, mm] };
+      pendingRef.current = next;
+      setPending(next);
+      return;
+    }
+    if (tool === "eraser" && eraseRef.current) {
+      eraseAt(mmFromPx(x, y));
+      return;
+    }
+    if ((tool === "line" || tool === "rect" || tool === "ellipse") && draftRef.current) {
+      const mm = mmFromPx(x, y);
+      const cur = draftRef.current;
+      const next: Shape =
+        cur.kind === "line"
+          ? { ...cur, w: mm.x - cur.x, h: mm.y - cur.y }
+          : { ...cur, w: Math.abs(mm.x - cur.x), h: Math.abs(mm.y - cur.y) };
+      draftRef.current = next;
+      setDraft(next);
     }
   };
 
-  const onStagePointerUp = () => {
+  const onStagePointerUp = (e?: StagePointerEvent) => {
     panRef.current = null;
     measureRef.current = false;
     setMeasuring(false);
+    drawRef.current = false;
+    eraseRef.current = false;
+    // đọc nét đang vẽ từ ref (không gọi setState lồng trong updater — StrictMode
+    // chạy updater 2 lần sẽ thêm trùng nét)
+    const finished = pendingRef.current;
+    pendingRef.current = null;
+    if (finished && finished.pts.length >= 2) {
+      setStrokes((prev) => [...prev, finished]);
+    }
+    setPending(null);
+    // commit hình vừa kéo (bỏ qua hình quá nhỏ — click nhầm)
+    const drawn = draftRef.current;
+    draftRef.current = null;
+    setDraft(null);
+    if (drawn) {
+      if (drawn.kind === "line") {
+        if (Math.hypot(drawn.w, drawn.h) * view.scale >= 4) {
+          setShapes((prev) => [...prev, drawn]);
+        }
+      } else if (drawn.w * view.scale >= 4 && drawn.h * view.scale >= 4) {
+        setShapes((prev) => [...prev, drawn]);
+      }
+      return;
+    }
+    // công cụ chữ: mở ô nhập SAU khi click hoàn tất (pointerup) — nếu mở ở
+    // pointerdown thì hành vi mặc định của trình duyệt (hủy focus khi mousedown)
+    // làm ô nhập tự đóng ngay lập tức
+    if (tool === "text" && e) {
+      const { x, y } = localPoint(e);
+      const draft = { sx: x, sy: y, mm: mmFromPx(x, y), value: "" };
+      textDraftRef.current = draft;
+      setTextDraft(draft);
+    }
+  };
+
+  /** Xoá nét vẽ + hình vẽ (chữ/nét/chữ nhật/tròn) đi qua điểm — tẩy: bấm hoặc vuốt qua. */
+  const eraseAt = (mm: Point) => {
+    const r = Math.max(6 / view.scale, 1.5);
+    setStrokes((prev) =>
+      prev.filter((stroke) => {
+        for (let i = 0; i < stroke.pts.length - 1; i++) {
+          if (distToSegment(mm, stroke.pts[i], stroke.pts[i + 1]) <= r) return false;
+        }
+        return true;
+      }),
+    );
+    setShapes((prev) =>
+      prev.filter((s) => {
+        if (s.kind === "line") {
+          return distToSegment(mm, { x: s.x, y: s.y }, { x: s.x + s.w, y: s.y + s.h }) > r;
+        }
+        return !shapeContainsPoint(s, mm, view.scale);
+      }),
+    );
+  };
+
+  /**
+   * Bấm chọn hình: nếu tại điểm bấm có nhiều hình chồng nhau thì lần bấm sau
+   * chuyển chọn xuống hình bên dưới (xoay vòng) — để chọn được hình nhỏ nằm trong hình lớn.
+   */
+  const handleShapeClick = (
+    s: Shape,
+    e: { cancelBubble: boolean; evt: MouseEvent | TouchEvent },
+  ) => {
+    e.cancelBubble = true;
+    const rect = wrapperRef.current?.getBoundingClientRect();
+    const src = e.evt instanceof MouseEvent ? e.evt : e.evt.changedTouches[0];
+    if (!rect || !src) return;
+    const mm = mmFromPx(src.clientX - rect.left, src.clientY - rect.top);
+    const stack = shapes.filter((o) => shapeContainsPoint(o, mm, view.scale));
+    if (selectedId === s.id && stack.length > 1) {
+      const idx = stack.findIndex((o) => o.id === s.id);
+      setSelectedId(stack[(idx - 1 + stack.length) % stack.length].id);
+      return;
+    }
+    setSelectedId(selectedId === s.id ? null : s.id);
+  };
+
+  const commitText = () => {
+    const t = textDraftRef.current;
+    if (!t) return;
+    textDraftRef.current = null;
+    setTextDraft(null);
+    const content = t.value.trim();
+    if (!content) return;
+    setShapes((prev) => [
+      ...prev,
+      { id: `chu-${Date.now()}`, kind: "text", x: t.mm.x, y: t.mm.y, w: 0, h: 0, text: content, size: 60 },
+    ]);
+  };
+
+  // ---------- hình vẽ: kéo chuyển (drag) & kéo dãn (Transformer) ----------
+
+  const updateShape = (id: string, next: Shape) =>
+    setShapes((prev) => prev.map((s) => (s.id === id ? next : s)));
+
+  // sau drag/transform: đọc lại toạ độ mm từ node (px) — đảo ngược px()/py()
+  const applyShapeNode = (old: Shape, node: Konva.Node, transformed: boolean) => {
+    const { scale, tx, ty } = view;
+    const sx = transformed ? node.scaleX() : 1;
+    const sy = transformed ? node.scaleY() : 1;
+    node.scale({ x: 1, y: 1 });
+    if (old.kind === "text") {
+      const size = clamp(old.size * Math.max(Math.abs(sx), Math.abs(sy)), 8, 400);
+      updateShape(old.id, {
+        ...old,
+        x: (node.x() - tx) / scale,
+        y: (ty - node.y()) / scale,
+        size,
+      });
+      return;
+    }
+    if (old.kind === "line") {
+      // node gốc = điểm đầu; điểm cuối lệch (w*scaleX, -h*scaleY) — cho phép âm
+      updateShape(old.id, {
+        ...old,
+        x: (node.x() - tx) / scale,
+        y: (ty - node.y()) / scale,
+        w: old.w * sx,
+        h: old.h * sy,
+      });
+      return;
+    }
+    if (old.kind === "ellipse") {
+      const rw = Math.abs((old.w / 2) * sx);
+      const rh = Math.abs((old.h / 2) * sy);
+      const cx = node.x();
+      const cy = node.y();
+      updateShape(old.id, {
+        ...old,
+        x: (cx - tx) / scale - rw,
+        y: (ty - cy) / scale - rh,
+        w: rw * 2,
+        h: rh * 2,
+      });
+      return;
+    }
+    // rect: normalize khi kéo anchor qua mặt đối diện (scale âm)
+    const leftPx = sx >= 0 ? node.x() : node.x() + old.w * sx;
+    const topPx = sy >= 0 ? node.y() : node.y() + old.h * sy;
+    const w = Math.abs(old.w * sx);
+    const h = Math.abs(old.h * sy);
+    updateShape(old.id, {
+      ...old,
+      x: (leftPx - tx) / scale,
+      y: (ty - topPx) / scale - h,
+      w,
+      h,
+    });
   };
 
   const onWheel = (e: StagePointerEvent) => {
@@ -315,16 +599,22 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
   }, [entities, layerMap]);
 
   const cursor =
-    tool === "pan" ? (panRef.current ? "grabbing" : "grab") : tool === "measure" ? "crosshair" : "default";
+    tool === "pan"
+      ? panRef.current ? "grabbing" : "grab"
+      : tool === "measure" || tool === "pen" || tool === "eraser"
+        ? "crosshair"
+        : "default";
 
   const selection = selectedImage
     ? { kind: "ảnh", id: selectedImage.id }
-    : selected
-      ? {
-          kind: selected.kind === "text" || selected.kind === "mtext" ? "chữ" : "phần tử",
-          id: selected.id,
-        }
-      : null;
+    : selectedShape
+      ? { kind: "hình vẽ", id: selectedShape.id }
+      : selected
+        ? {
+            kind: selected.kind === "text" || selected.kind === "mtext" ? "chữ" : "phần tử",
+            id: selected.id,
+          }
+        : null;
 
   return (
     <div className="relative flex flex-col">
@@ -352,12 +642,61 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
             label="Đo khoảng cách"
             title="Đo khoảng cách (M)"
           />
+          <ToolbarButton
+            active={tool === "pen"}
+            onClick={() => setTool("pen")}
+            icon={Pencil}
+            label="Bút vẽ"
+            title="Bút vẽ — kéo để vẽ chú thích lên bản vẽ"
+          />
+          <ToolbarButton
+            active={tool === "eraser"}
+            onClick={() => setTool("eraser")}
+            icon={Eraser}
+            label="Tẩy"
+            title="Tẩy — bấm hoặc vuốt qua nét vẽ để xóa"
+          />
+          <ToolbarButton
+            active={tool === "text"}
+            onClick={() => setTool("text")}
+            icon={TypeIcon}
+            label="Nhập chữ"
+            title="Nhập chữ — bấm vào bản vẽ để chèn chữ"
+          />
+          <ToolbarButton
+            active={tool === "line"}
+            onClick={() => setTool("line")}
+            icon={Slash}
+            label="Nét thẳng"
+            title="Nét thẳng — kéo để vẽ"
+          />
+          <ToolbarButton
+            active={tool === "rect"}
+            onClick={() => setTool("rect")}
+            icon={Square}
+            label="Chữ nhật"
+            title="Chữ nhật / hình vuông — kéo để vẽ"
+          />
+          <ToolbarButton
+            active={tool === "ellipse"}
+            onClick={() => setTool("ellipse")}
+            icon={CircleIcon}
+            label="Hình tròn"
+            title="Hình tròn / elip — kéo để vẽ"
+          />
         </div>
         <div className="inline-flex items-center gap-1 rounded-xl border border-border/80 bg-card p-1 shadow-soft">
           <ToolbarButton onClick={() => zoomBy(1.3)} icon={ZoomIn} label="Phóng to" title="Phóng to" />
           <ToolbarButton onClick={() => zoomBy(1 / 1.3)} icon={ZoomOut} label="Thu nhỏ" title="Thu nhỏ" />
           <ToolbarButton onClick={fit} icon={Maximize2} label="Vừa khung" title="Vừa khung (F)" />
           <ToolbarButton onClick={() => { setSelectedId(null); setMeasure(null); }} icon={RotateCcw} label="Đặt lại" title="Đặt lại chọn & đo" />
+          <ToolbarButton
+            onClick={() => setStrokes([])}
+            icon={Trash2}
+            label="Xóa hết nét vẽ"
+            title="Xóa hết nét vẽ"
+            disabled={strokes.length === 0}
+          />
           <ToolbarButton onClick={() => fileRef.current?.click()} icon={ImagePlus} label="Thêm ảnh" title="Thêm ảnh vào bản vẽ" />
         </div>
         <input
@@ -392,7 +731,7 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
           onPointerDown={onStagePointerDown}
           onPointerMove={onStagePointerMove}
           onPointerUp={onStagePointerUp}
-          onPointerCancel={onStagePointerUp}
+          onPointerCancel={() => onStagePointerUp()}
           onPointerLeave={() => {
             onStagePointerUp();
             setCursorMm(null);
@@ -449,24 +788,6 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
               />
             ))}
 
-            <Transformer
-              ref={trRef}
-              rotateEnabled={false}
-              keepRatio={false}
-              anchorSize={9}
-              anchorCornerRadius={2}
-              anchorFill="#ffffff"
-              anchorStroke="#b45309"
-              anchorStrokeWidth={1.5}
-              borderStroke="#b45309"
-              borderStrokeWidth={1.25}
-              borderDash={[4, 3]}
-              listening={tool === "select"}
-              boundBoxFunc={(oldBox, newBox) =>
-                newBox.width < 10 || newBox.height < 10 ? oldBox : newBox
-              }
-            />
-
             {tool === "select"
               ? hitAreas.map((area) => (
                   <Line
@@ -508,6 +829,120 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
                 listening={false}
               />
             ) : null}
+
+            {/* hình vẽ chèn: chữ / nét thẳng / chữ nhật / tròn — bấm chọn, kéo dãn ngang dọc */}
+            {[...shapes, ...(draft ? [draft] : [])].map((s) => {
+              const isDraft = draft?.id === s.id;
+              const editable = tool === "select" && !isDraft;
+              const sw = Math.min(5, Math.max(1.25, 2.25 / view.scale));
+              const common = {
+                key: s.id,
+                opacity: isDraft ? 0.65 : 0.95,
+                draggable: editable,
+                // khi đã chọn một hình: chỉ hình đó nhận bấm/kéo — hình khác chồng lên
+                // không chặn khung neo và thao tác kéo dãn của hình đang chọn
+                listening: editable && (!selectedShape || selectedShape.id === s.id),
+                onClick: (e: { cancelBubble: boolean; evt: MouseEvent | TouchEvent }) =>
+                  handleShapeClick(s, e),
+                onTap: (e: { cancelBubble: boolean; evt: MouseEvent | TouchEvent }) =>
+                  handleShapeClick(s, e),
+                onDragEnd: (e: { target: Konva.Node }) => applyShapeNode(s, e.target, false),
+                onTransformEnd: (e: { target: Konva.Node }) => applyShapeNode(s, e.target, true),
+                ref: (node: Konva.Node | null) => {
+                  if (node && !isDraft) shapeNodeRefs.current.set(s.id, node);
+                  else shapeNodeRefs.current.delete(s.id);
+                },
+              };
+              if (s.kind === "line") {
+                return (
+                  <Line
+                    {...common}
+                    x={px(s.x)}
+                    y={py(s.y)}
+                    points={[0, 0, s.w * view.scale, -s.h * view.scale]}
+                    stroke="#000000"
+                    strokeWidth={sw}
+                    hitStrokeWidth={Math.max(14, sw * 4)}
+                    lineCap="round"
+                  />
+                );
+              }
+              if (s.kind === "rect") {
+                return (
+                  <Rect
+                    {...common}
+                    x={px(s.x)}
+                    y={py(s.y + s.h)}
+                    width={s.w * view.scale}
+                    height={s.h * view.scale}
+                    stroke="#000000"
+                    strokeWidth={sw}
+                    // fill trong suốt để vùng hit phủ cả mặt hình (Konva chỉ hit theo
+                    // nét viền khi không có fill)
+                    fill="transparent"
+                  />
+                );
+              }
+              if (s.kind === "ellipse") {
+                return (
+                  <Ellipse
+                    {...common}
+                    x={px(s.x + s.w / 2)}
+                    y={py(s.y + s.h / 2)}
+                    radiusX={(s.w / 2) * view.scale}
+                    radiusY={(s.h / 2) * view.scale}
+                    stroke="#000000"
+                    strokeWidth={sw}
+                    fill="transparent"
+                  />
+                );
+              }
+              return (
+                <Text
+                  {...common}
+                  x={px(s.x)}
+                  y={py(s.y)}
+                  text={s.text}
+                  fontSize={clamp(s.size * view.scale, 8, 80)}
+                  fill="#000000"
+                  fontStyle="bold"
+                />
+              );
+            })}
+
+            {/* khung neo kéo dãn — vẽ trên cùng để không bị hình khác che */}
+            <Transformer
+              ref={trRef}
+              rotateEnabled={false}
+              keepRatio={false}
+              anchorSize={9}
+              anchorCornerRadius={2}
+              anchorFill="#ffffff"
+              anchorStroke="#b45309"
+              anchorStrokeWidth={1.5}
+              borderStroke="#b45309"
+              borderStrokeWidth={1.25}
+              borderDash={[4, 3]}
+              listening={tool === "select"}
+              boundBoxFunc={(oldBox, newBox) =>
+                newBox.width < 10 || newBox.height < 10 ? oldBox : newBox
+              }
+            />
+
+            {/* nét vẽ tay (bút vẽ) — luôn nằm trên bản vẽ CAD */}
+            {[...strokes, ...(pending ? [pending] : [])].map((stroke) => (
+              <Line
+                key={stroke.id}
+                points={stroke.pts.flatMap((p) => [px(p.x), py(p.y)])}
+                stroke="#000000"
+                strokeWidth={Math.min(5, Math.max(1.25, 2.25 / view.scale))}
+                tension={0.45}
+                lineCap="round"
+                lineJoin="round"
+                listening={false}
+                opacity={0.9}
+              />
+            ))}
 
             {/* measure rubber band — ô thông số chỉ hiện sau khi thả chuột */}
             {measure && measure.a && measure.b ? (
@@ -600,6 +1035,53 @@ export default function DrawingCanvas({ scene }: { scene: DrawingScene }) {
           <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-amber-500/50 bg-white/90 px-3 py-1.5 text-[11px] font-medium text-amber-700 backdrop-blur">
             Kéo để đo · bấm vào nền để đặt lại
           </div>
+        ) : null}
+        {tool === "pen" ? (
+          <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-red-400/50 bg-white/90 px-3 py-1.5 text-[11px] font-medium text-red-700 backdrop-blur">
+            Kéo để vẽ chú thích lên bản vẽ
+          </div>
+        ) : null}
+        {tool === "eraser" ? (
+          <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-slate-300 bg-white/90 px-3 py-1.5 text-[11px] font-medium text-slate-600 backdrop-blur">
+            Bấm hoặc vuốt qua nét vẽ / hình để xóa
+          </div>
+        ) : null}
+        {tool === "text" ? (
+          <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-red-400/50 bg-white/90 px-3 py-1.5 text-[11px] font-medium text-red-700 backdrop-blur">
+            Bấm vào bản vẽ để chèn chữ
+          </div>
+        ) : null}
+        {tool === "line" || tool === "rect" || tool === "ellipse" ? (
+          <div className="pointer-events-none absolute top-3 left-3 z-10 rounded-lg border border-red-400/50 bg-white/90 px-3 py-1.5 text-[11px] font-medium text-red-700 backdrop-blur">
+            Kéo để vẽ · chuyển sang Chọn để kéo dãn ngang dọc
+          </div>
+        ) : null}
+
+        {textDraft ? (
+          <input
+            autoFocus
+            value={textDraft.value}
+            onChange={(e) => {
+              const next = { ...textDraft, value: e.target.value };
+              textDraftRef.current = next;
+              setTextDraft(next);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") commitText();
+              if (e.key === "Escape") {
+                textDraftRef.current = null;
+                setTextDraft(null);
+              }
+            }}
+            onBlur={commitText}
+            placeholder="Nhập chữ… (Enter để chèn)"
+            className="absolute z-20 rounded-lg border border-brand-400 bg-white px-2 py-1 text-[13px] font-medium text-slate-900 shadow-lift outline-none"
+            style={{
+              left: Math.min(textDraft.sx, Math.max(8, size.w - 235)),
+              top: Math.min(textDraft.sy, Math.max(8, size.h - 44)),
+              width: 220,
+            }}
+          />
         ) : null}
       </div>
     </div>
@@ -714,12 +1196,14 @@ function MeasureBand({
 
 function ToolbarButton({
   active = false,
+  disabled = false,
   onClick,
   icon: Icon,
   label,
   title,
 }: {
   active?: boolean;
+  disabled?: boolean;
   onClick: () => void;
   icon: typeof Hand;
   label: string;
@@ -729,12 +1213,14 @@ function ToolbarButton({
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       title={title}
       aria-label={label}
       aria-pressed={active}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[12px] font-medium transition-colors",
         active ? "bg-brand-700 text-white shadow-sm" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+        disabled && "pointer-events-none opacity-40",
       )}
     >
       <Icon className="size-4" />

@@ -12,6 +12,7 @@ const RULE_IMAGES: Record<string, string> = {
   "X55-CD-XT": "/openings/xep-truot.png",
   "X55-CS-MQ2": "/openings/cua-so-mo-quay-2-canh.png",
   "X55-CS-MQ2-FIX": "/openings/cua-so-mo-quay-2-canh-co-fix.png",
+  "X55-CS-MT2": "/openings/cua-so-mo-truot-2-canh.png",
   "X93-CD-MT2": "/openings/x93-mo-truot-2-canh.png",
 };
 
@@ -22,6 +23,7 @@ const CODE_IMAGES: Record<string, string> = {
   "cua-di/xep-truot": "/openings/xep-truot.png",
   "cua-so/mo-quay-2-canh": "/openings/cua-so-mo-quay-2-canh.png",
   "cua-so/mo-quay-2-canh-co-fix": "/openings/cua-so-mo-quay-2-canh-co-fix.png",
+  "cua-so/mo-truot-2-canh": "/openings/cua-so-mo-truot-2-canh.png",
 };
 
 export function openingImage(opening: {

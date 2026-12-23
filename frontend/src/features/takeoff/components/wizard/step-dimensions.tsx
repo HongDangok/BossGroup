@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatNumber, formatVnd } from "@/lib/format";
+import { paramLabel } from "@/features/takeoff/lib/param-labels";
 import { TechnicalDrawingDialog } from "./technical-drawing-dialog";
 
-function NumberField({
+export function NumberField({
   id,
   label,
   value,
@@ -186,7 +187,7 @@ export function StepDimensions({
               <NumberField
                 key={key}
                 id={`param-${key}`}
-                label={key}
+                label={paramLabel(key)}
                 value={value}
                 step={0.01}
                 onChange={(next) => onParam(key, next)}

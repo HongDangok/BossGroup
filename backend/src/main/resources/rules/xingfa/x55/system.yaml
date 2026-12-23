@@ -24,3 +24,6 @@ profiles:
   - { code: "BWD-X3202S", role: CANH, name: "Cánh cửa sổ 55+" }
   - { code: "BWD-X3313S", role: DO_T, name: "Đố T cửa sổ 55+" }
   - { code: "BWD-X3296", role: NEP_KINH, name: "Nẹp kính fix 55+" }
+  - { code: "BWD-X20532", role: KHUNG_BAO, name: "Khung bao cửa sổ trượt 55" }
+  - { code: "BWD-X20526", role: CANH, name: "Cánh cửa sổ trượt 55" }
+  - { code: "BWD-X20527", role: OP_CANH, name: "Ốp cánh cửa sổ trượt 55" }

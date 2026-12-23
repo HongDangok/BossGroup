@@ -1,0 +1,59 @@
+code: X55-CS-MT2
+name: "Cửa sổ mở trượt 2 cánh - nhôm 1.2 mm"
+system: xingfa/x55
+category: cua-so
+opening: mo-truot-2-canh
+version: 1
+
+# Đầu vào (engine truyền): W, H (mm, kích thước sản xuất khung bao, đo đường ngoài),
+# n_canh (số cánh trượt, mặc định 2), co_fix (bắt buộc nhận để khớp QuickConfig;
+# rule chưa có công thức vùng fix — QuickConfig chặn cấu hình có fix cho hệ này).
+# Quy ước 2 cánh: cánh trái chạy tới tâm, cánh phải đè lên cánh trái 62mm.
+# Công thức suy ra từ "Cửa Trượt X55.dwg" (mẫu 1210x1520) — xem docs/nghiep-vu/cong-thuc-x55-cua-so-mo-truot-2-canh.md
+params:
+  n_canh: 2
+  co_fix: 0
+  mat_khung: 40     # mặt khung X20532 mỗi bên (W ngoài 1210 -> ô trong 1130)
+  chup: 62          # chập 2 cánh ở giữa (tổng 2 cánh rộng hơn ô trong 62mm)
+  bu_cao: 2         # cánh cao hơn ô trong 2mm, chụp vào rãnh ray 1mm mỗi đầu
+
+derived:
+  canh_cao: "H - 2*mat_khung + bu_cao"
+  canh_rong: "(W - 2*mat_khung + (n_canh - 1)*chup) / n_canh"
+
+parts:
+  # Khung bao: dài bằng kích thước ngoài, 4 góc cắt 45 độ
+  - { role: KHUNG_BAO, profile: "BWD-X20532", name: "Khung bao cửa sổ trượt 55", qty: 2, length: "H", angle: "45-45" }
+  - { role: KHUNG_BAO, profile: "BWD-X20532", name: "Khung bao cửa sổ trượt 55", qty: 2, length: "W", angle: "45-45" }
+
+  # Cánh trượt: mỗi cánh 2 đứng + 2 ngang; đứng và ngang đều full chiều dài, 4 góc 45 độ
+  - { role: CANH_DUNG, profile: "BWD-X20526", name: "Cánh cửa sổ trượt 55", qty: "2*n_canh", length: "canh_cao", angle: "45-45" }
+  - { role: CANH_NGANG, profile: "BWD-X20526", name: "Cánh cửa sổ trượt 55", qty: "2*n_canh", length: "canh_rong", angle: "45-45" }
+
+  # Ốp chập cánh: chụp mối nối giữa các cánh, mỗi cánh 1 thanh dài bằng cánh đứng
+  - { role: OP_CANH, profile: "BWD-X20527", name: "Ốp cánh cửa sổ trượt 55", qty: "n_canh", length: "canh_cao", angle: "90-90" }
+
+# BOM chuẩn "Cửa sổ trượt dùng thanh chốt + chốt sập" (2. Phụ kiện.xls), biến thể CST 2 cánh;
+# chỉ liệt kê vật tư SL > 0 — các biến thể SL 0 (TLG01-1000/1200, TLK-11A, LSL2001, ML10) xem catalog:
+# backend/src/main/resources/accessories/x93.yaml. Thanh chốt 600/1000/1200 chọn theo cao cánh, đổi tay khi cần.
+accessories:
+  - { code: "TLG01-600", name: "Thanh chốt cửa trượt 600", unit: "thanh", qty: 1 }
+  - { code: "CZS319", name: "Tay nắm cửa sổ mở quay/hất", unit: "bộ", qty: 1 }
+  - { code: "U03C", name: "Vấu đa điểm cửa trượt", unit: "cái", qty: 2 }
+  - { code: "TLS12K", name: "Chốt sập cửa trượt", unit: "cái", qty: 1 }
+  - { code: "SDS-1A", name: "Vấu chốt sập cửa trượt", unit: "cái", qty: 1 }
+  - { code: "CL50G33K24", name: "Con lăn đơn KINLONG-XINGFA", unit: "con", qty: 4 }
+  - { code: "FKD", name: "Chống đập cánh", unit: "cái", qty: 2 }
+  - { code: "FKA+B", name: "Vấu chống rung", unit: "đôi", qty: 4 }
+  - { code: "DG03", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+  - { code: "DG04", name: "Chống lắc cửa trượt", unit: "cái", qty: 2 }
+  - { code: "DG01", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+  - { code: "DG02", name: "Dẫn hướng cửa trượt", unit: "cái", qty: 2 }
+  - { code: "FDK", name: "Chống nhấc cánh cửa trượt XINGFA", unit: "cái", qty: 1 }
+  - { code: "VID32", name: "Vít INOX đầu dù - V - IN - M4.2*32", unit: "con", qty: 8 }
+  - { code: "VIT32", name: "Vít INOX đầu tròn - V- IN- M4.2*32", unit: "con", qty: 8 }
+  - { code: "VIB19", name: "Vít INOX đầu bằng - V - IN - M4.2*19", unit: "con", qty: 2 }
+  - { code: "VIB13", name: "Vít INOX đầu bằng - V- IN - M4.2*13", unit: "con", qty: 4 }
+
+# Kính: bản vẽ ghi "CĐT CẤP", chưa có kích thước/quy cách — chưa đưa vào BOM,
+# chờ xưởng chốt lép kính (xem doc công thức).

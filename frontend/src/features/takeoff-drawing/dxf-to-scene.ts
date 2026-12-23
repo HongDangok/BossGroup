@@ -192,6 +192,8 @@ export function parseDxfToScene(dxfText: string, sourceName: string): DrawingSce
       case "DIMENSION": {
         // 13/23 & 14/24 = 2 điểm gốc đường gióng; 10/20 = 1 điểm trên đường kích thước;
         // group 42 = giá trị đo (nguồn sự thật), group 1 = text ghi đè.
+        // LibreDWG luôn ghi group 1 (rỗng khi CAD tự sinh số) — coi chuỗi trắng là null
+        // để nhãn fallback về giá trị đo thay vì hiển thị trống.
         const hasMeasured = p[13] !== undefined && p[14] !== undefined;
         const x1 = hasMeasured ? num(p[13]) : num(p[10]);
         const y1 = hasMeasured ? num(p[23]) : num(p[20]);
@@ -201,6 +203,7 @@ export function parseDxfToScene(dxfText: string, sourceName: string): DrawingSce
         const absAngle = Math.abs(((angleDeg + 180) % 360) - 180);
         const rotation =
           absAngle < 1 || absAngle > 179 ? "horizontal" : Math.abs(absAngle - 90) < 1 ? "vertical" : "aligned";
+        const overrideText = p[1]?.trim() ? p[1] : null;
         const dim: SceneEntity = {
           id: "d" + scene.entities.length,
           kind: "dimension",
@@ -209,7 +212,7 @@ export function parseDxfToScene(dxfText: string, sourceName: string): DrawingSce
           lineX: num(p[10], x1),
           lineY: num(p[20], y1),
           value: num(p[42]),
-          label: p[1] ?? null,
+          label: overrideText,
           style: p[3] ?? null,
           rotation,
         };

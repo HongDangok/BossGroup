@@ -26,6 +26,7 @@ import { StepOpening } from "./wizard/step-opening";
 import { StepReview } from "./wizard/step-review";
 import { StepSystem } from "./wizard/step-system";
 import type { WizardLine } from "./wizard/types";
+import type { QuickConfigApply } from "./wizard/quick-config";
 import { WIZARD_STEPS, WizardStepper } from "./wizard/wizard-stepper";
 import { PreviewCombined } from "./wizard/preview-combined";
 import type { CombinedPreviewItem } from "./wizard/preview-combined";
@@ -50,12 +51,12 @@ function cleanParamsOf(params: Record<string, number>) {
   return result;
 }
 
-function draftKey(ruleCode: string, draft: DimensionDraft) {
+function draftKey(ruleCode: string, width: number, height: number, params: Record<string, number>) {
   return JSON.stringify({
     rule: ruleCode,
-    W: draft.width,
-    H: draft.height,
-    params: cleanParamsOf(draft.params),
+    W: width,
+    H: height,
+    params: cleanParamsOf(params),
   });
 }
 
@@ -136,19 +137,33 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
     if (!opening || !ruleQuery.data || ruleQuery.data.code !== opening.ruleCode) return;
     setDrafts((prev) => {
       const draft = prev[opening.id];
-      if (!draft || Object.keys(draft.params).length > 0) return prev;
-      const withParams = { ...draft, params: { ...ruleQuery.data.params } };
-      // preview tính với params rỗng (engine dùng mặc định của rule) — khi rule nạp params
-      // mặc định thì refresh key để không bị đánh dấu stale giả, trừ khi W/H đã đổi sau khi tính
+      if (!draft) return prev;
+      // Gộp tham số mặc định của rule UNDER override sẵn có (luồng vẽ nhanh
+      // prefill một phần params) — giá trị người dùng đã sửa luôn thắng.
+      const withParams = { ...draft, params: { ...ruleQuery.data.params, ...draft.params } };
+      // Preview tính với engine tự bù tham số còn thiếu bằng mặc định của rule —
+      // khi rule nạp xong thì refresh key để không bị đánh dấu stale giả,
+      // trừ khi W/H đã đổi sau khi tính
       if (draft.preview && draft.previewKey) {
         try {
           const parsed = JSON.parse(draft.previewKey) as { rule?: string; W?: number; H?: number };
           if (parsed && parsed.rule === opening.ruleCode && parsed.W === draft.width && parsed.H === draft.height) {
-            withParams.previewKey = draftKey(opening.ruleCode, withParams);
+            withParams.previewKey = draftKey(
+              opening.ruleCode,
+              withParams.width,
+              withParams.height,
+              withParams.params,
+            );
           }
         } catch {
           // giữ nguyên key cũ
         }
+      }
+      if (
+        Object.keys(withParams.params).length === Object.keys(draft.params).length &&
+        withParams.previewKey === draft.previewKey
+      ) {
+        return prev;
       }
       return { ...prev, [opening.id]: withParams };
     });
@@ -156,7 +171,10 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
 
   const activeDraft = opening ? drafts[opening.id] ?? null : null;
   const activeKey = useMemo(
-    () => (opening && activeDraft ? draftKey(opening.ruleCode, activeDraft) : null),
+    () =>
+      opening && activeDraft
+        ? draftKey(opening.ruleCode, activeDraft.width, activeDraft.height, activeDraft.params)
+        : null,
     [activeDraft, opening],
   );
   const previewStale = Boolean(
@@ -178,7 +196,7 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
           height: draft.height,
           quantity: draft.quantity,
           preview: draft.preview,
-          stale: draft.previewKey !== draftKey(item.ruleCode, draft),
+          stale: draft.previewKey !== draftKey(item.ruleCode, draft.width, draft.height, draft.params),
           added: addedKeys.has(`${item.categoryCode}/${item.code}`),
         },
       ];
@@ -268,58 +286,65 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
     setStep(nextStep);
   }
 
-  async function handlePreview() {
-    if (!opening) return;
-    const draft = drafts[opening.id];
-    if (!draft) return;
-    setShowAllPreview(false);
+  async function runPreviewFor(
+    target: OpeningType,
+    width: number,
+    height: number,
+    quantity: number,
+    params: Record<string, number>,
+  ) {
     const setError = (message: string | null) =>
       setDrafts((prev) =>
-        prev[opening.id] ? { ...prev, [opening.id]: { ...prev[opening.id], previewError: message } } : prev,
+        prev[target.id] ? { ...prev, [target.id]: { ...prev[target.id], previewError: message } } : prev,
       );
     setError(null);
-    if (
-      !Number.isFinite(draft.width) ||
-      !Number.isFinite(draft.height) ||
-      draft.width < 200 ||
-      draft.height < 200
-    ) {
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width < 200 || height < 200) {
       setError("Chiều rộng và chiều cao tối thiểu 200 mm.");
       return;
     }
+    const requestedKey = draftKey(target.ruleCode, width, height, params);
     try {
       const views = await previewMutation.mutateAsync([
         {
-          ruleCode: opening.ruleCode,
-          quantity: draft.quantity,
-          input: { W: draft.width, H: draft.height, ...cleanParamsOf(draft.params) },
+          ruleCode: target.ruleCode,
+          quantity,
+          input: { W: width, H: height, ...cleanParamsOf(params) },
         },
       ]);
       const first = views[0];
       if (!first) {
         setDrafts((prev) =>
-          prev[opening.id]
+          prev[target.id]
             ? {
                 ...prev,
-                [opening.id]: { ...prev[opening.id], preview: null, previewKey: null, previewError: "Máy chủ không trả về kết quả bóc tách." },
+                [target.id]: { ...prev[target.id], preview: null, previewKey: null, previewError: "Máy chủ không trả về kết quả bóc tách." },
               }
             : prev,
         );
         return;
       }
-      const key = draftKey(opening.ruleCode, draft);
-      setDrafts((prev) =>
-        prev[opening.id]
-          ? { ...prev, [opening.id]: { ...prev[opening.id], preview: first, previewKey: key, previewError: null } }
-          : prev,
-      );
+      setDrafts((prev) => {
+        const draft = prev[target.id];
+        if (!draft) return prev;
+        // Nếu đầu vào chưa đổi (kể cả khi rule đã gộp thêm tham số mặc định)
+        // thì đánh key theo draft hiện tại để preview không bị stale giả;
+        // ngược lại giữ key theo lúc gọi để preview bị đánh dấu stale.
+        const unchanged =
+          draft.width === width &&
+          draft.height === height &&
+          Object.entries(params).every(([key, value]) => draft.params[key] === value);
+        const key = unchanged
+          ? draftKey(target.ruleCode, draft.width, draft.height, draft.params)
+          : requestedKey;
+        return { ...prev, [target.id]: { ...draft, preview: first, previewKey: key, previewError: null } };
+      });
     } catch (caught) {
       setDrafts((prev) =>
-        prev[opening.id]
+        prev[target.id]
           ? {
               ...prev,
-              [opening.id]: {
-                ...prev[opening.id],
+              [target.id]: {
+                ...prev[target.id],
                 preview: null,
                 previewKey: null,
                 previewError:
@@ -329,6 +354,33 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
           : prev,
       );
     }
+  }
+
+  async function handlePreview() {
+    if (!opening) return;
+    const draft = drafts[opening.id];
+    if (!draft) return;
+    setShowAllPreview(false);
+    await runPreviewFor(opening, draft.width, draft.height, draft.quantity, draft.params);
+  }
+
+  function applyQuickConfig(apply: QuickConfigApply) {
+    setBatchOpenings([]);
+    setPendingOpenings([]);
+    setOpeningBatchInProgress(false);
+    setShowAllPreview(false);
+    selectOpening(apply.opening);
+    setDrafts((prev) => ({
+      ...prev,
+      [apply.opening.id]: {
+        ...defaultDraft(apply.opening),
+        width: apply.width,
+        height: apply.height,
+        params: apply.params,
+      },
+    }));
+    setStep(3);
+    void runPreviewFor(apply.opening, apply.width, apply.height, 1, apply.params);
   }
 
   async function handlePreviewAll() {
@@ -351,7 +403,7 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
         id: item.id,
         ruleCode: item.ruleCode,
         // key tính từ giá trị lúc gọi — nếu người dùng sửa trong lúc chờ thì preview được đánh dấu stale
-        key: draftKey(item.ruleCode, draft),
+        key: draftKey(item.ruleCode, draft.width, draft.height, draft.params),
         request: {
           ruleCode: item.ruleCode,
           quantity: draft.quantity,
@@ -435,7 +487,7 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
   function addLine() {
     if (!opening || !variant) return;
     const draft = drafts[opening.id];
-    if (!draft?.preview || draft.previewKey !== draftKey(opening.ruleCode, draft)) return;
+    if (!draft?.preview || draft.previewKey !== draftKey(opening.ruleCode, draft.width, draft.height, draft.params)) return;
     const line: WizardLine = {
       key: `${Date.now()}-${lines.length}`,
       ruleCode: opening.ruleCode,
@@ -559,6 +611,7 @@ export function TakeoffWizard({ mode = "admin" }: { mode?: "admin" | "dealer" })
               onBack={() => setStep(1)}
               onNext={startOpeningBatch}
               onViewCart={() => setStep(4)}
+              onQuickConfig={applyQuickConfig}
               canViewRules={canViewRules}
             />
           ) : (

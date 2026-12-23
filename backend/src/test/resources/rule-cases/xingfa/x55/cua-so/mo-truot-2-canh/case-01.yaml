@@ -1,0 +1,11 @@
+name: "Cửa sổ mở trượt 2 cánh 1210x1520 - ca 01 (Cửa Trượt X55.dwg)"
+input:
+  W: 1210
+  H: 1520
+expected:
+  parts:
+    - { profile: "BWD-X20532", length: 1520, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X20532", length: 1210, qty: 2, angle: "45-45" }
+    - { profile: "BWD-X20526", length: 1442, qty: 4, angle: "45-45" }
+    - { profile: "BWD-X20526", length: 596, qty: 4, angle: "45-45" }
+    - { profile: "BWD-X20527", length: 1442, qty: 2, angle: "90-90" }
